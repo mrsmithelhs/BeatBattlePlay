@@ -1,0 +1,19 @@
+# Third-Party Assets & Audio Registry
+
+This file is the authoritative inventory of every third-party library under `site/vendor/` and every audio asset shipped in `site/` (and exported to `BeatBattlePlay`).
+
+## Rules (Enforced Before Export)
+
+`scripts/publish/export-beatbattleplay.js` validates `site/` against this registry and `LICENSES/` before staging or committing anything to `BeatBattlePlay`:
+
+1. **Audio assets (`CC0` / `Unlicense` only):** Every audio file (`.wav`, `.ogg`, `.flac`, `.m4a`) under `site/` must have an exact matching row in the table below with license `CC0`, `CC0-1.0`, or `Unlicense` and a valid license record under `LICENSES/` (`docs/charter/charter.md`, `DECISION-012`).
+2. **Never MP3:** `.mp3` files are rejected unconditionally (`docs/architecture/technical_architecture.md` §2). Pre-decoded mono WAV buffers (< 60 KB total transfer size) or synthesized Web Audio kits only.
+3. **Vendored libraries (`site/vendor/`):** Every file under `site/vendor/` must be covered by a matching row (exact path or directory prefix ending in `/` or `/**`, such as `vendor/blockly/`) with a permissive OSI-approved license (e.g., `Apache-2.0`, `MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `CC0-1.0`, `Unlicense`) and a valid license file under `LICENSES/`.
+4. **Paths:** Write `Asset Path` relative to `site/` (for example, `vendor/blockly/` or `audio/kick.wav`) and `License File` relative to `LICENSES/` (for example, `Apache-2.0.txt` or `CC0-1.0.txt`).
+
+## Registered Assets
+
+| Asset Path | Version / Source | License | License File | Notes |
+|---|---|---|---|---|
+| `vendor/blockly/keyboard-navigation.js` | `@blockly/keyboard-navigation` 3.0.5 (UMD `dist/index.js`) | `Apache-2.0` | `Apache-2.0-blockly-keyboard-navigation.txt` | Optional zero-build Blockly keyboard navigation plugin (time-boxed check in `plan-03`). |
+| `vendor/blockly/` | `blockly` 12.5.1 (prebuilt `blockly_compressed.js`, `blocks_compressed.js`, `msg/en.js`, filtered `media/` `.svg`/`.png`/`.gif`) | `Apache-2.0` | `Apache-2.0-blockly.txt` | `.mp3` audio files, `.cur` cursors, `.map`, and `.d.ts` omitted per export rules (`sounds: false`). |

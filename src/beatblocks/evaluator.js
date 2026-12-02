@@ -1,0 +1,366 @@
+/**
+ * Pure BeatBlocks `rhythm-program-v1` tree-walker evaluator and challenge matcher.
+ *
+ * Pure ES module: zero DOM, zero Web Audio, zero wall-clock reads, zero codegen, zero eval.
+ */
+
+export const DEFAULT_MAX_STEPS = 64;
+export const DEFAULT_MAX_NODE_VISITS = 100_000;
+export const MAX_FUNCTION_INLINE_DEPTH = 4;
+
+const BEATBATTLE_SOUND_ORDER = Object.freeze({
+  kick: 0,
+  snare: 1,
+  hat: 2,
+});
+
+function compareStringsAsc(a, b) {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+function compareBeatBattleSound(a, b) {
+  const rankA = Object.prototype.hasOwnProperty.call(BEATBATTLE_SOUND_ORDER, a)
+    ? BEATBATTLE_SOUND_ORDER[a]
+    : 3;
+  const rankB = Object.prototype.hasOwnProperty.call(BEATBATTLE_SOUND_ORDER, b)
+    ? BEATBATTLE_SOUND_ORDER[b]
+    : 3;
+  if (rankA !== rankB) return rankA - rankB;
+  return compareStringsAsc(a, b);
+}
+
+function compareSpanKind(a, b) {
+  if (a === b) return 0;
+  if (a === 'rest') return 1;
+  if (b === 'rest') return -1;
+  return compareBeatBattleSound(a, b);
+}
+
+function countNodeList(nodes) {
+  let placed = 0;
+  let musicLab = 0;
+
+  if (!Array.isArray(nodes)) {
+    return { placed, musicLab };
+  }
+
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object') continue;
+    placed += 1;
+    musicLab += 1;
+
+    if (node.type === 'repeat' || node.type === 'sequential' || node.type === 'define') {
+      const inner = countNodeList(node.body);
+      placed += inner.placed;
+      musicLab += inner.musicLab;
+    } else if (node.type === 'together' && Array.isArray(node.branches)) {
+      for (const branch of node.branches) {
+        const inner = countNodeList(branch);
+        placed += inner.placed;
+        musicLab += inner.musicLab;
+        if (Array.isArray(branch) && branch.length >= 2) {
+          musicLab += 1;
+        }
+      }
+    }
+  }
+
+  return { placed, musicLab };
+}
+
+/**
+ * Evaluates a `rhythm-program-v1` program tree deterministically.
+ *
+ * @param {{ schemaVersion?: number, program?: Array<object> } | Array<object>} programTree
+ * @param {{ maxSteps?: number, maxFunctionDepth?: number }} [options]
+ */
+export function evaluateProgram(programTree, options = {}) {
+  const maxSteps =
+    typeof options.maxSteps === 'number' && Number.isFinite(options.maxSteps)
+      ? options.maxSteps
+      : DEFAULT_MAX_STEPS;
+  const maxNodeVisits =
+    typeof options.maxNodeVisits === 'number' && Number.isFinite(options.maxNodeVisits)
+      ? options.maxNodeVisits
+      : DEFAULT_MAX_NODE_VISITS;
+  const maxFunctionDepth =
+    typeof options.maxFunctionDepth === 'number' && Number.isFinite(options.maxFunctionDepth)
+      ? options.maxFunctionDepth
+      : MAX_FUNCTION_INLINE_DEPTH;
+
+  const rootNodes = Array.isArray(programTree)
+    ? programTree
+    : Array.isArray(programTree?.program)
+      ? programTree.program
+      : [];
+
+  const counts = countNodeList(rootNodes);
+  const functionsByName = new Map();
+  const mainNodes = [];
+
+  for (const node of rootNodes) {
+    if (!node || typeof node !== 'object') continue;
+    if (node.type === 'define') {
+      if (typeof node.name === 'string' && node.name.length > 0) {
+        functionsByName.set(node.name, node);
+      }
+    } else {
+      mainNodes.push(node);
+    }
+  }
+
+  const state = {
+    rawEvents: [],
+    rawSpans: [],
+    overflow: null,
+    stopped: false,
+    hasRepeat: false,
+    visits: 0,
+  };
+
+  function getBlockId(node) {
+    if (typeof node.blockId === 'string' && node.blockId.length > 0) return node.blockId;
+    if (typeof node._blockId === 'string' && node._blockId.length > 0) return node._blockId;
+    return null;
+  }
+
+  function execSequence(nodes, startStep, callStack) {
+    let cursor = startStep;
+    if (!Array.isArray(nodes)) return cursor;
+
+    for (const node of nodes) {
+      if (state.stopped) break;
+      if (!node || typeof node !== 'object') continue;
+      state.visits += 1;
+      if (state.visits > maxNodeVisits) {
+        state.stopped = true;
+        state.overflow = {
+          blockId: getBlockId(node),
+          step: cursor,
+          reason: 'visit_budget',
+        };
+        return cursor;
+      }
+
+      switch (node.type) {
+        case 'play': {
+          const dur = Number(node.dur);
+          if (!Number.isFinite(dur) || dur < 0) {
+            throw new Error(`Invalid play duration: ${String(node.dur)}`);
+          }
+          if (cursor + dur > maxSteps) {
+            state.stopped = true;
+            state.overflow = { blockId: getBlockId(node), step: cursor, reason: 'max_steps' };
+            return cursor;
+          }
+          state.rawEvents.push({ step: cursor, sound: String(node.sound), dur });
+          state.rawSpans.push({
+            step: cursor,
+            duration: dur,
+            kind: String(node.sound),
+            blockId: getBlockId(node),
+          });
+          cursor += dur;
+          break;
+        }
+
+        case 'rest': {
+          const dur = Number(node.dur);
+          if (!Number.isFinite(dur) || dur < 0) {
+            throw new Error(`Invalid rest duration: ${String(node.dur)}`);
+          }
+          if (cursor + dur > maxSteps) {
+            state.stopped = true;
+            state.overflow = { blockId: getBlockId(node), step: cursor, reason: 'max_steps' };
+            return cursor;
+          }
+          state.rawSpans.push({
+            step: cursor,
+            duration: dur,
+            kind: 'rest',
+            blockId: getBlockId(node),
+          });
+          cursor += dur;
+          break;
+        }
+
+        case 'repeat': {
+          const times = Math.max(0, Math.trunc(Number(node.times ?? 0)));
+          const body = Array.isArray(node.body) ? node.body : [];
+          if (times === 0 || body.length === 0) {
+            break;
+          }
+          const eventsBefore = state.rawEvents.length;
+          const cursorBefore = cursor;
+          for (let i = 0; i < times; i++) {
+            state.visits += 1;
+            if (state.visits > maxNodeVisits) {
+              state.stopped = true;
+              state.overflow = {
+                blockId: getBlockId(node),
+                step: cursor,
+                reason: 'visit_budget',
+              };
+              return cursor;
+            }
+            cursor = execSequence(body, cursor, callStack);
+            if (state.stopped) return cursor;
+          }
+          if (times > 1 && (state.rawEvents.length > eventsBefore || cursor > cursorBefore)) {
+            state.hasRepeat = true;
+          }
+          break;
+        }
+
+        case 'sequential': {
+          cursor = execSequence(node.body, cursor, callStack);
+          break;
+        }
+
+        case 'together': {
+          const branches = Array.isArray(node.branches) ? node.branches : [];
+          let maxBranchEnd = cursor;
+          for (const branch of branches) {
+            const branchEnd = execSequence(branch, cursor, callStack);
+            if (state.stopped) return branchEnd;
+            if (branchEnd > maxBranchEnd) {
+              maxBranchEnd = branchEnd;
+            }
+          }
+          cursor = maxBranchEnd;
+          break;
+        }
+
+        case 'call': {
+          const fnName = String(node.name ?? '');
+          const fnNode = functionsByName.get(fnName);
+          if (!fnNode) break;
+          if (callStack.includes(fnName)) {
+            throw new Error(`Recursive function call detected: "${fnName}"`);
+          }
+          if (callStack.length >= maxFunctionDepth) {
+            throw new Error(
+              `Function call depth exceeds MAX_FUNCTION_INLINE_DEPTH (${maxFunctionDepth}) at "${fnName}"`,
+            );
+          }
+          cursor = execSequence(fnNode.body, cursor, [...callStack, fnName]);
+          break;
+        }
+
+        case 'define':
+          break;
+
+        default:
+          throw new Error(`Unknown program node type: "${String(node.type)}"`);
+      }
+    }
+
+    return cursor;
+  }
+
+  const endStep = execSequence(mainNodes, 0, []);
+
+  // 1. TechExam conformance event stream (unmerged, sorted step -> sound asc -> dur asc).
+  const conformanceEvents = state.rawEvents
+    .map((ev) => ({ step: ev.step, sound: ev.sound, dur: ev.dur }))
+    .sort((a, b) => {
+      if (a.step !== b.step) return a.step - b.step;
+      const s = compareStringsAsc(a.sound, b.sound);
+      if (s !== 0) return s;
+      return a.dur - b.dur;
+    });
+
+  // 2. BeatBattle-canonical event list (deduped (step, sound), sorted step -> kick, snare, hat).
+  const eventMap = new Map();
+  for (const ev of state.rawEvents) {
+    const key = `${ev.step}\0${ev.sound}`;
+    if (!eventMap.has(key)) {
+      eventMap.set(key, { step: ev.step, sound: ev.sound });
+    }
+  }
+  const events = Array.from(eventMap.values()).sort((a, b) => {
+    if (a.step !== b.step) return a.step - b.step;
+    return compareBeatBattleSound(a.sound, b.sound);
+  });
+
+  // 3. Timeline/playback spans (merged by (step, kind), preserving all contributing blockIds).
+  const spanMap = new Map();
+  for (const raw of state.rawSpans) {
+    const key = `${raw.step}\0${raw.kind}`;
+    let span = spanMap.get(key);
+    if (!span) {
+      span = {
+        step: raw.step,
+        duration: raw.duration,
+        kind: raw.kind,
+        blockIds: [],
+      };
+      spanMap.set(key, span);
+    } else if (raw.duration > span.duration) {
+      span.duration = raw.duration;
+    }
+    if (raw.blockId && !span.blockIds.includes(raw.blockId)) {
+      span.blockIds.push(raw.blockId);
+    }
+  }
+  const spans = Array.from(spanMap.values()).sort((a, b) => {
+    if (a.step !== b.step) return a.step - b.step;
+    return compareSpanKind(a.kind, b.kind);
+  });
+
+  const length = endStep;
+  const measures = Math.max(1, Math.ceil(length / 16));
+
+  return {
+    conformanceEvents,
+    endStep,
+    placedBlockCount: counts.placed,
+    musicLabBlockCount: counts.musicLab,
+    events,
+    length,
+    measures,
+    spans,
+    overflow: state.overflow,
+    hasRepeat: state.hasRepeat,
+  };
+}
+
+function eventsEqual(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].step !== b[i].step || a[i].sound !== b[i].sound) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Checks whether an evaluated program matches a BeatBlocks challenge.
+ *
+ * @param {ReturnType<typeof evaluateProgram>} evalResult
+ * @param {{ target: { events: Array<{step:number,sound:string}>, measures: number }, requiresRepeat?: boolean }} challenge
+ * @param {object} [programTree] - Optional program tree for explicit repeat verification
+ * @returns {{ matched: boolean, reason: string }}
+ */
+export function matchChallenge(evalResult, challenge, programTree = null) {
+  if (!evalResult || !challenge || !challenge.target) {
+    return { matched: false, reason: 'invalid_input' };
+  }
+  if (evalResult.overflow) {
+    return { matched: false, reason: 'overflow' };
+  }
+  if (!eventsEqual(evalResult.events, challenge.target.events)) {
+    return { matched: false, reason: 'events_mismatch' };
+  }
+  if (evalResult.measures !== challenge.target.measures) {
+    return { matched: false, reason: 'measures_mismatch' };
+  }
+  if (challenge.requiresRepeat && !evalResult.hasRepeat) {
+    return { matched: false, reason: 'repeat_required' };
+  }
+  return { matched: true, reason: 'matched' };
+}
