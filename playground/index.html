@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Classroom Playground</title>
+  <script>
+    // Intentional pre-paint FOUC guard: reads bb:theme:v1 directly in try/catch before CSS loads; runtime storage uses safeStorage.
+    try {
+      const savedTheme = localStorage.getItem('bb:theme:v1');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // Ignore unavailable storage before module boot
+    }
+  </script>
+  <link rel="stylesheet" href="../src/playground/styles.css">
+</head>
+<body>
+  <div class="pg-app" id="pgApp">
+    <header class="pg-topbar">
+      <div class="pg-brand-group">
+        <a id="pgHomeLink" class="pg-nav-link" href="../">Home</a>
+        <a id="pgBlocksLink" class="pg-nav-link" href="../beatblocks/">BeatBlocks</a>
+        <a id="pgBattleLink" class="pg-nav-link" href="../battle/">BeatBattle</a>
+        <h1 id="pgLogo" class="pg-logo">PLAYGROUND</h1>
+        <input
+          id="pgNameInput"
+          class="pg-name-input"
+          type="text"
+          maxlength="48"
+          aria-label="Pattern name"
+          value="Classroom Groove"
+        >
+        <select id="pgPresetSelect" class="pg-select" aria-label="Presets"></select>
+      </div>
+
+      <div class="pg-topbar-actions">
+        <button id="pgThemeBtn" class="pg-btn pg-btn-sm" type="button">Light mode</button>
+        <button id="pgMuteBtn" class="pg-btn pg-btn-sm pg-btn-toggle" type="button" aria-pressed="false">Mute</button>
+        <button id="pgUndoBtn" class="pg-btn pg-btn-sm" type="button" disabled>Undo</button>
+        <button id="pgClearBtn" class="pg-btn pg-btn-sm" type="button">Clear</button>
+        <button id="pgLoadBtn" class="pg-btn pg-btn-sm" type="button">Load JSON</button>
+        <input id="pgFileInput" type="file" accept=".json,application/json" hidden>
+        <button id="pgSaveBtn" class="pg-btn pg-btn-sm pg-btn-accent" type="button">Save JSON</button>
+      </div>
+    </header>
+
+    <div class="pg-toast-wrap">
+      <div id="pgNoticeBanner" class="pg-notice" role="status" aria-live="polite" hidden></div>
+      <div id="pgAlertBanner" class="pg-notice is-error" role="alert" hidden></div>
+    </div>
+
+    <section class="pg-transport" aria-label="Transport and tempo controls">
+      <button id="pgPlayBtn" class="pg-btn pg-btn-primary pg-play-btn" type="button" aria-pressed="false">▶ Play</button>
+
+      <div class="pg-control-block">
+        <span id="pgTempoLabel" class="pg-field-label">Tempo</span>
+        <div id="pgBpmPills" class="pg-pill-group" role="group" aria-labelledby="pgTempoLabel">
+          <button class="pg-pill-btn" type="button" data-bpm="60" aria-pressed="false">60</button>
+          <button class="pg-pill-btn" type="button" data-bpm="95" aria-pressed="true">95</button>
+          <button class="pg-pill-btn" type="button" data-bpm="120" aria-pressed="false">120</button>
+        </div>
+        <div class="pg-bpm-stepper">
+          <button id="pgBpmMinusBtn" class="pg-btn pg-btn-nudge" type="button" aria-label="Decrease tempo by 1 BPM">−</button>
+          <input
+            id="pgBpmInput"
+            class="pg-bpm-input"
+            type="number"
+            min="40"
+            max="180"
+            step="1"
+            value="95"
+            aria-label="Tempo in BPM (40 to 180)"
+          >
+          <button id="pgBpmPlusBtn" class="pg-btn pg-btn-nudge" type="button" aria-label="Increase tempo by 1 BPM">+</button>
+          <span id="pgBpmUnit" class="pg-bpm-unit">BPM</span>
+        </div>
+        <span id="pgPendingBpm" class="pg-pending-badge" hidden>→ 120 next measure</span>
+      </div>
+
+      <div class="pg-control-block">
+        <span id="pgMeasuresLabel" class="pg-field-label">Measures</span>
+        <div class="pg-pill-group" role="group" aria-labelledby="pgMeasuresLabel">
+          <button id="pgMeasure1Btn" class="pg-pill-btn" type="button" aria-pressed="true">1 measure (16)</button>
+          <button id="pgMeasure2Btn" class="pg-pill-btn" type="button" aria-pressed="false">2 measures (32)</button>
+        </div>
+        <button id="pgCopyMeasureBtn" class="pg-btn pg-btn-sm" type="button" hidden>Copy M1 → M2</button>
+      </div>
+
+      <div class="pg-transport-right">
+        <button id="pgAddTrackBtn" class="pg-btn pg-btn-sm pg-add-track-btn" type="button">+ Add Track (3/7)</button>
+      </div>
+    </section>
+
+    <main class="pg-main">
+      <section id="pgGridPanel" class="pg-grid-panel" aria-label="Step sequencer grid">
+        <div id="pgGridMatrix" class="pg-grid-matrix">
+          <div class="pg-ruler-row">
+            <div class="pg-rail-header">
+              <span id="pgTrackRailHeader">Track / Sound</span>
+              <span id="pgStepsBadge" class="pg-steps-badge">16 steps</span>
+            </div>
+            <div id="pgStepHeaders" class="pg-step-headers"></div>
+          </div>
+
+          <div id="pgTracksWrap" class="pg-tracks-wrap">
+            <div id="pgGridRows" class="pg-grid-rows"></div>
+            <div id="pgPlayheadOverlay" class="pg-playhead-overlay" aria-hidden="true">
+              <div id="pgPlayhead" class="pg-playhead" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pg-footer">
+      <span id="pgShortcutsHint" class="pg-shortcuts-hint"></span>
+      <span id="pgSummaryLine" class="pg-summary-line"></span>
+    </footer>
+  </div>
+
+  <script type="module" src="../src/playground/main.js"></script>
+</body>
+</html>

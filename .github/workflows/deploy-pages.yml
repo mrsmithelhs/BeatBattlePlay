@@ -1,0 +1,63 @@
+name: Deploy BeatBattlePlay to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_note:
+        description: Optional release note for this pinned deployment
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exported site
+        uses: actions/checkout@v4
+
+      - name: Stage clean Pages artifact (excluding .git and .github)
+        shell: bash
+        env:
+          RELEASE_NOTE: ${{ inputs.release_note }}
+        run: |
+          rm -rf _pages
+          mkdir -p _pages
+          shopt -s dotglob nullglob
+          for entry in *; do
+            case "$entry" in
+              .git|.github|.gitattributes|_pages)
+                continue
+                ;;
+              *)
+                cp -a "$entry" "_pages/$entry"
+                ;;
+            esac
+          done
+          if [ -n "$RELEASE_NOTE" ]; then
+            printf 'Deploying release note: %s\n' "$RELEASE_NOTE"
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_pages
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

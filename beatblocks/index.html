@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>BeatBlocks</title>
+  <link rel="stylesheet" href="../src/beatblocks/ui/styles.css">
+</head>
+<body>
+  <div class="bb-app">
+    <header class="bb-topbar">
+      <div class="bb-brand-group">
+        <a id="bbHomeLink" class="bb-home-link" href="../">Home</a>
+        <h1 id="bbLogo" class="bb-logo">BeatBlocks</h1>
+        <div class="bb-challenge-wrap">
+          <label id="bbChallengeLabel" class="bb-field-label" for="bbChallengeSelect">Challenge</label>
+          <select id="bbChallengeSelect" class="bb-select"></select>
+          <span id="bbChallengeBadge" class="bb-badge">Required</span>
+        </div>
+      </div>
+
+      <div class="bb-controls-group">
+        <button id="bbRunBtn" class="bb-btn bb-btn-primary" type="button" aria-pressed="false">Run</button>
+        <button id="bbLoopBtn" class="bb-btn bb-btn-toggle" type="button" aria-pressed="false">Loop: Once</button>
+        <div class="bb-speed-group" role="group" aria-labelledby="bbSpeedLabel">
+          <span id="bbSpeedLabel" class="bb-speed-label">Speed</span>
+          <div id="bbSpeedGroup" class="bb-controls-group"></div>
+        </div>
+        <button id="bbDeleteBtn" class="bb-btn" type="button" disabled>Delete block</button>
+        <button id="bbResetBtn" class="bb-btn" type="button">Reset starter</button>
+      </div>
+    </header>
+
+    <section class="bb-status-strip">
+      <p id="bbPromptText" class="bb-prompt-text"></p>
+      <div class="bb-banners">
+        <div id="bbStarterNotice" class="bb-notice" hidden>
+          <span id="bbStarterNoticeText"></span>
+          <button id="bbStarterResetBtn" class="bb-notice-btn" type="button"></button>
+          <button id="bbStarterDismissBtn" class="bb-notice-btn" type="button"></button>
+        </div>
+        <div id="bbStorageNotice" class="bb-notice" hidden>
+          <span id="bbStorageNoticeText"></span>
+        </div>
+        <div id="bbStatusPill" class="bb-status-pill" role="status"></div>
+      </div>
+    </section>
+
+    <main class="bb-main">
+      <section class="bb-editor-panel" aria-label="Block editor">
+        <div id="blocklyDiv"></div>
+      </section>
+      <section id="bbTimelinePanel" class="bb-timeline-panel" aria-label="Timeline"></section>
+    </main>
+
+    <footer class="bb-footer">
+      <span id="bbShortcutsHint" class="bb-shortcuts-hint"></span>
+      <button
+        id="bbSingleKeyLoopBtn"
+        class="bb-footer-toggle"
+        type="button"
+        aria-pressed="true"
+      ></button>
+    </footer>
+  </div>
+
+  <script src="../vendor/blockly/blockly_compressed.js"></script>
+  <script src="../vendor/blockly/blocks_compressed.js"></script>
+  <script src="../vendor/blockly/msg/en.js"></script>
+  <script src="../vendor/blockly/keyboard-navigation.js"></script>
+  <script type="module" src="../src/beatblocks/ui/main.js"></script>
+</body>
+</html>
