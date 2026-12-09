@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-reduced-motion="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title data-string="battleTitle">BeatBattle</title>
+  <script>
+    // Intentional pre-paint FOUC guard: reads bb:theme:v1 directly in try/catch before CSS loads; runtime storage uses safeStorage.
+    try {
+      const savedTheme = localStorage.getItem('bb:theme:v1');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // Ignore unavailable storage before module boot
+    }
+  </script>
+  <link rel="stylesheet" href="../v0.2.1/src/ui/shell.css">
+  <link rel="stylesheet" href="../v0.2.1/src/ui/tutorialOverlay.css">
+  <link rel="stylesheet" href="../v0.2.1/src/battle/styles.css">
+</head>
+<body data-color-mode="owner">
+  <div class="bt-app" id="btApp" data-color-mode="owner" data-reduced-motion="false">
+    <div class="bt-chrome-top">
+      <header class="bt-topbar app-topbar">
+        <div class="bt-brand-group app-brand-group">
+          <a id="btHomeLink" class="bt-nav-link app-home-link" href="../" data-string="homeLinkLabel">← Home</a>
+          <h1 id="btLogo" class="bt-logo app-wordmark" data-string="battleLogoText">BEAT BATTLE</h1>
+        </div>
+
+        <div class="bt-topbar-actions app-topbar-actions">
+          <div id="btNoticeBanner" class="bt-notice" role="status" hidden></div>
+          <button id="btSetupBtn" class="bt-btn bt-btn-sm app-btn app-btn-sm" type="button" aria-expanded="false" data-string="battleSetupDrawerLabel" hidden>Setup</button>
+          <button id="btPauseBtn" class="bt-btn bt-btn-sm bt-btn-toggle app-btn app-btn-sm app-btn-toggle" type="button" aria-pressed="false" data-string="battlePauseBtn" data-string-title="battlePauseTitle" title="Pause match (P)" hidden>⏸ Pause</button>
+          <button id="btThemeBtn" class="bt-btn bt-btn-sm app-btn app-btn-sm" type="button" data-string="pgThemeToLight" data-string-title="pgThemeToggleTitle" title="Switch between Dark and Light classroom theme">Light mode</button>
+          <button id="btMuteBtn" class="bt-btn bt-btn-icon bt-btn-toggle app-btn app-btn-icon app-btn-toggle" type="button" aria-pressed="false" data-string-aria="battleMute" data-string-title="battleMute" aria-label="Mute" title="Mute">🔊</button>
+          <button id="btHelpBtn" class="bt-btn bt-btn-icon app-btn app-btn-icon" type="button" aria-haspopup="menu" aria-expanded="false" data-string-aria="battleHelpLabel" data-string-title="battleHelpLabel" aria-label="Help" title="Help">?</button>
+          <button id="btSettingsBtn" class="bt-btn bt-btn-icon app-btn app-btn-icon" type="button" aria-haspopup="dialog" aria-expanded="false" data-string-aria="battleSettingsLabel" data-string-title="battleSettingsLabel" aria-label="Settings" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <section id="btSetupStrip" class="bt-setup-strip" data-string-aria="battleSetupLabel" aria-label="Match setup">
+        <div class="bt-setup-block bt-opponent-block">
+          <span id="btOpponentLabel" class="bt-field-label" data-string="battleOpponentLabel">Opponent</span>
+          <button id="btOpponentBtn" class="bt-setup-dropdown-btn bt-opponent-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="btOpponentLabel btOpponentBtnName">
+            <span id="btOpponentBtnEmblem" class="bt-opp-emblem" aria-hidden="true"></span>
+            <span id="btOpponentBtnName" class="bt-opponent-btn-name">—</span>
+            <span class="bt-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="btOpponentPopover" class="bt-opponent-popover" hidden></div>
+        </div>
+
+        <div class="bt-setup-block bt-speed-block">
+          <span id="btSpeedLabel" class="bt-field-label" data-string="battleSpeedLabel">Speed</span>
+          <button id="btSpeedBtn" class="bt-setup-dropdown-btn bt-speed-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="btSpeedLabel btSpeedBtnName btSpeedBtnBpm">
+            <span id="btSpeedBtnPulse" class="bt-speed-btn-pulse" aria-hidden="true"></span>
+            <span id="btSpeedBtnName" class="bt-dropdown-btn-name">—</span>
+            <span id="btSpeedBtnBpm" class="bt-bpm-sub">—</span>
+            <span class="bt-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="btSpeedPopover" class="bt-speed-popover" hidden></div>
+        </div>
+
+        <div class="bt-setup-block bt-opening-block">
+          <span id="btOpeningLabel" class="bt-field-label" data-string="battleOpeningLabel">Opening</span>
+          <button id="btOpeningBtn" class="bt-setup-dropdown-btn bt-opening-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="btOpeningLabel btOpeningBtnName">
+            <span id="btOpeningBtnName" class="bt-opening-btn-name">—</span>
+            <span id="btOpeningBtnMini" class="bt-opening-mini" aria-hidden="true"></span>
+            <span class="bt-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="btOpeningPopover" class="bt-opening-popover" hidden></div>
+        </div>
+
+        <div class="bt-setup-block bt-mode-block">
+          <span id="btModeLabel" class="bt-field-label" data-string="battleModeLabel">Mode</span>
+          <button id="btModeBtn" class="bt-setup-dropdown-btn bt-mode-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="btModeLabel btModeBtnName btModeBtnTokens">
+            <span id="btModeBtnIcon" class="bt-mode-btn-icon" aria-hidden="true"></span>
+            <span id="btModeBtnName" class="bt-dropdown-btn-name">—</span>
+            <span id="btModeBtnTokens" class="bt-mode-tokens-chip" data-string="battleModeTokensBadge" hidden>+ Tokens</span>
+            <span class="bt-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="btModePopover" class="bt-mode-popover" hidden></div>
+        </div>
+
+        <div class="bt-setup-actions">
+          <span id="btPwrBadge" class="bt-pwr-badge" data-string="battlePlayWhenReady" hidden>Play when ready</span>
+          <button id="btStartBtn" class="bt-btn bt-btn-primary bt-start-btn" type="button" data-string="battleStartMatch">Start match</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="bt-versus-bar" data-string-aria="battleStatusAria" aria-label="Match status">
+      <div class="bt-versus-side bt-versus-a">
+        <div class="bt-versus-head">
+          <span id="btYouEnergyLabel" class="bt-energy-who bt-who-a" data-string="battleYouLabel">You</span>
+          <span id="btScoreA" class="bt-score-num bt-score-a">0</span>
+          <div id="btMeterA" class="bt-meter bt-meter-a" aria-hidden="true">
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+          </div>
+          <span id="btLockA" class="bt-lock-pill" data-string="battleEditingLabel">Editing</span>
+        </div>
+        <div class="bt-energy-row">
+          <div id="btPipsA" class="bt-pips" role="group" data-string-aria="battleYourEnergyAria" aria-label="Your energy"></div>
+          <span id="btEnergyTextA" class="bt-energy-val">0/0</span>
+          <span id="btEnergyCarryA" class="bt-energy-carry" hidden></span>
+          <span id="btBreakArmedA" class="bt-break-armed-pill" data-string="battleShowtimeBreakArmed" hidden>Break Armed</span>
+        </div>
+        <div id="btModeGuideRowA" class="bt-mode-guide-row" hidden>
+          <div id="btShowcaseCards" class="bt-card-strip" role="group" data-string-aria="battleShowcaseCardsAria" aria-label="Your Rhythm Cards" hidden></div>
+          <button
+            id="btAnswerDotsToggle"
+            class="bt-answer-dots-btn"
+            type="button"
+            data-string="battleAnswerDotsToggleOn"
+            data-string-title="battleAnswerDotsToggleTitle"
+            title="Show or hide Answer target dots on Steps 9–16 during R3, R5, and R7"
+            aria-pressed="true"
+            hidden
+          >Answer dots: On</button>
+        </div>
+      </div>
+
+      <div class="bt-versus-center">
+        <div class="bt-round-row">
+          <span id="btRoundText" class="bt-round-text" data-string="battleRoundReady">Ready</span>
+          <span id="btSongFormBadge" class="bt-song-form-pill" hidden></span>
+          <span id="btPhaseBadge" class="bt-phase-pill" data-string="battlePhaseIdle">Choose setup &amp; start</span>
+          <span id="btFinalRoundsBanner" class="bt-final-rounds-pill" hidden>
+            <strong id="btFinalRoundsTitle" data-string="battleFinalRoundsBanner">Final rounds</strong>
+            <span id="btFinalRoundsEnergy" class="bt-final-rounds-energy"></span>
+          </span>
+          <div id="btCountInGroup" class="bt-countin-wrap" data-string-aria="battleCountInLabel" aria-label="Count-in" hidden>
+            <span id="btCountInLabel" class="bt-countin-label" data-string="battleCountInLabel">Count-in</span>
+            <div id="btCountInDots" class="bt-countin-dots">
+              <span class="bt-countin-dot"></span>
+              <span class="bt-countin-dot"></span>
+              <span class="bt-countin-dot"></span>
+              <span class="bt-countin-dot"></span>
+            </div>
+          </div>
+        </div>
+        <div id="btClockStrip" class="bt-clock-strip" data-urgency="idle">
+          <span id="btClockText" class="bt-clock-text" data-string="battleClockIdle">Pick setup &amp; press Start match</span>
+          <div id="btMeasureMeter" class="bt-measure-meter" aria-hidden="true" hidden></div>
+          <div id="btBeatPulse" class="bt-beat-pulse" data-string-aria="battleBeatPulseAria" aria-label="Beat pulse" aria-hidden="true" hidden>
+            <span class="bt-beat-dot">1</span>
+            <span class="bt-beat-dot">2</span>
+            <span class="bt-beat-dot">3</span>
+            <span class="bt-beat-dot">4</span>
+          </div>
+        </div>
+        <div class="bt-lead-row">
+          <div id="btLeadTrack" class="bt-lead-track" role="meter" data-string-aria="battleLeadMeterAria" aria-label="Tug-of-war lead meter" aria-valuemin="-30" aria-valuemax="30" aria-valuenow="0">
+            <div id="btLeadFill" class="bt-lead-fill"></div>
+            <div class="bt-lead-center-tick"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bt-versus-side bt-versus-b">
+        <div class="bt-versus-head is-right">
+          <span id="btLockB" class="bt-lock-pill" data-string="battleEditingLabel">Editing</span>
+          <div id="btMeterB" class="bt-meter bt-meter-b" aria-hidden="true">
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+            <span class="bt-meter-seg"></span>
+          </div>
+          <span id="btScoreB" class="bt-score-num bt-score-b">0</span>
+          <button id="btOppInfoBtn" class="bt-opp-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <span id="btOppEmblem" class="bt-opp-emblem" aria-hidden="true"></span>
+            <strong id="btOppName" class="bt-opp-name">—</strong>
+            <span class="bt-opp-caret" aria-hidden="true">ⓘ</span>
+          </button>
+        </div>
+        <div class="bt-energy-row is-right">
+          <span id="btBreakArmedB" class="bt-break-armed-pill" data-string="battleShowtimeBreakArmed" hidden>Break Armed</span>
+          <span id="btEnergyTextB" class="bt-energy-val">0</span>
+          <div id="btPipsB" class="bt-pips" role="group" data-string-aria="battleCpuEnergyAria" aria-label="CPU energy"></div>
+        </div>
+        <div id="btModeGuideRowB" class="bt-mode-guide-row is-right" hidden>
+          <div id="btShowcaseOppCards" class="bt-card-strip is-right" role="group" data-string-aria="battleShowcaseOppCardsAria" aria-label="CPU Rhythm Cards" hidden></div>
+        </div>
+        <div id="btOppInfoPopover" class="bt-opp-popover" role="dialog" aria-labelledby="btOppInfoTitle" hidden>
+          <div class="bt-opponent-head">
+            <span id="btOppPopoverEmblem" class="bt-opp-emblem" aria-hidden="true"></span>
+            <strong id="btOppInfoTitle" class="bt-opp-name">—</strong>
+            <span id="btOppStyle" class="bt-style-pill">—</span>
+            <span id="btOppDefeatedBadge" class="bt-defeated-pill" data-string="battleDefeatedBadge" hidden>Beaten</span>
+            <span id="btOppBest" class="bt-best-pill">—</span>
+          </div>
+          <p id="btOppTell" class="bt-opp-tell"></p>
+        </div>
+      </div>
+    </section>
+
+    <main class="bt-main">
+      <section id="btGridPanel" class="bt-grid-panel" data-string-aria="battleGridAriaLabel" aria-label="3 by 16 beat pattern grid">
+        <div id="btGridMatrix" class="bt-grid-matrix">
+          <div class="bt-ruler-row">
+            <div class="bt-lane-spacer"></div>
+            <div id="btStepHeaders" class="bt-step-headers"></div>
+          </div>
+
+          <div id="btTracksWrap" class="bt-tracks-wrap">
+            <div id="btGridRows" class="bt-grid-rows"></div>
+            <div id="btRevealFxLayer" class="bt-reveal-fx-layer" aria-hidden="true"></div>
+            <canvas id="btFxCanvas" class="bt-fx-canvas" aria-hidden="true"></canvas>
+            <div id="btPlayheadOverlay" class="bt-playhead-overlay">
+              <div id="btPlayhead" class="bt-playhead" hidden></div>
+            </div>
+            <div id="btGrooveCallout" class="bt-groove-callout" aria-hidden="true" hidden></div>
+            <div id="btEnergyOverlay" class="bt-energy-overlay" aria-hidden="true" hidden>
+              <div class="bt-energy-overlay-head">
+                <span id="btEnergyOverlayLabel" class="bt-energy-overlay-label" data-string="battleEnergyLabel">Energy</span>
+                <span id="btEnergyOverlayVal" class="bt-energy-overlay-val">0 / 0⚡</span>
+                <span id="btEnergyOverlayDelta" class="bt-energy-overlay-delta">0⚡</span>
+              </div>
+              <div id="btEnergyOverlaySegs" class="bt-energy-overlay-segs"></div>
+            </div>
+            <div id="btPauseOverlay" class="bt-pause-overlay" role="status" aria-live="polite" hidden>
+              <div class="bt-pause-card">
+                <strong id="btPauseTitle" class="bt-pause-title" data-string="battlePauseOverlayTitle">Match Paused</strong>
+                <p id="btPauseHint" class="bt-pause-hint" data-string="battlePauseOverlayHint">Press Resume or P to continue.</p>
+                <button id="btResumeBtn" class="bt-btn bt-btn-primary bt-resume-btn" type="button" data-string="battleResumeBtn" data-string-title="battleResumeTitle">▶ Resume (P)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="btVerdictRow" class="bt-verdict-row is-quiet">
+            <div id="btVerdictLabel" class="bt-lane-spacer bt-verdict-label" data-string="battleVerdictLabel">Verdict</div>
+            <div id="btVerdictStrip" class="bt-verdict-strip"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bt-footer">
+      <div class="bt-dock-status">
+        <div id="btErrorBanner" class="bt-error-banner" role="alert" hidden></div>
+        <div id="btThreatText" class="bt-threat-text" aria-live="polite" data-string="battleDockIdlePrompt">Pick an opponent, speed, and opening, then press Start match.</div>
+      </div>
+      <div class="bt-action-group">
+        <div class="bt-nudge-group">
+          <button id="btNudgeLeftBtn" class="bt-btn bt-btn-sm bt-btn-nudge" type="button" data-string-aria="battleSlideLeft" data-string-title="battleSlideLeftTitle" aria-label="Slide left" title="Slide left (Shift+Left)" disabled>◀</button>
+          <button id="btNudgeRightBtn" class="bt-btn bt-btn-sm bt-btn-nudge" type="button" data-string-aria="battleSlideRight" data-string-title="battleSlideRightTitle" aria-label="Slide right" title="Slide right (Shift+Right)" disabled>▶</button>
+        </div>
+        <div id="btTokenGroup" class="bt-token-group" role="group" data-string-aria="battleTokenGroupAria" aria-label="Tactical tokens" hidden>
+          <button id="btAccentBtn" class="bt-btn bt-btn-sm bt-token-btn" type="button" aria-pressed="false" data-token-type="accent" data-string-title="battleTokenAccentTitle" title="Arm Accent token (1 energy, key 1): +1 clash on contested column win or tie" disabled>
+            <span class="bt-token-btn-icon is-accent" aria-hidden="true">!</span>
+            <span data-string="battleTokenAccentBtn">Accent 1⚡</span>
+          </button>
+          <button id="btShieldBtn" class="bt-btn bt-btn-sm bt-token-btn" type="button" aria-pressed="false" data-token-type="shield" data-string-title="battleTokenShieldTitle" title="Arm Shield token (2 energy, key 2): blocks direct counter damage for this round" disabled>
+            <svg class="bt-token-btn-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L13.5 3.8v4c0 3.4-2.3 5.9-5.5 6.9-3.2-1-5.5-3.5-5.5-6.9v-4L8 1.5z" fill="currentColor"/></svg>
+            <span data-string="battleTokenShieldBtn">Shield 2⚡</span>
+          </button>
+        </div>
+        <span id="btNoteCount" class="bt-meta-pill" hidden>0</span>
+        <button id="btShowEndBtn" class="bt-btn" type="button" data-string="battleEndShowSummary" hidden>Match summary</button>
+        <button id="btRevertBtn" class="bt-btn" type="button" data-string="battleRevert" disabled>Revert</button>
+        <div id="btRoundProgress" class="bt-round-progress" data-string-aria="battleRoundProgressAria" aria-label="Round progress">
+          <span id="btRoundProgressText" class="bt-round-prog-text">R0</span>
+          <div id="btRoundSegments" class="bt-round-segments" aria-hidden="true">
+            <span class="bt-round-seg"></span>
+            <span class="bt-round-seg"></span>
+            <span class="bt-round-seg"></span>
+            <span class="bt-round-seg"></span>
+            <span class="bt-round-seg"></span>
+            <span class="bt-round-seg"></span>
+            <span class="bt-round-seg"></span>
+            <span class="bt-round-seg"></span>
+          </div>
+        </div>
+        <button id="btLockInBtn" class="bt-btn bt-btn-primary bt-lock-in-btn" type="button" data-string="battleLockIn" data-string-title="battleLockInTitle" title="Lock In (Enter)" disabled>🔒 Lock In</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="btSettingsOverlay" class="bt-modal-overlay" hidden>
+    <div class="bt-modal-dialog bt-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="btSettingsTitle">
+      <div class="bt-modal-header">
+        <h2 id="btSettingsTitle" class="bt-modal-title" data-string="battleSettingsLabel">Settings</h2>
+        <button id="btSettingsCloseBtn" class="bt-btn bt-btn-sm" type="button" data-string-aria="battleCloseLabel" aria-label="Close">✕</button>
+      </div>
+
+      <div class="bt-modal-section">
+        <h3 id="btColorModeHeading" class="bt-modal-subheading" data-string="battleColorModeLabel">Grid colour mode</h3>
+        <div class="bt-color-mode-grid" role="group" aria-labelledby="btColorModeHeading">
+          <button id="btColorModeOwnerBtn" class="bt-mode-card" type="button" aria-pressed="true">
+            <span class="bt-mode-swatches">
+              <span class="bt-swatch-dot is-cyan"></span>
+              <span class="bt-swatch-dot is-magenta"></span>
+            </span>
+            <span class="bt-mode-copy">
+              <strong id="btColorModeOwnerLabel" data-string="battleColorModeOwner">Owner colours</strong>
+              <span id="btColorModeOwnerDesc" class="bt-mode-desc" data-string="battleColorModeOwnerDesc">You = Cyan · CPU = Magenta</span>
+            </span>
+          </button>
+          <button id="btColorModeLaneBtn" class="bt-mode-card" type="button" aria-pressed="false">
+            <span class="bt-mode-swatches">
+              <span class="bt-swatch-dot is-magenta"></span>
+              <span class="bt-swatch-dot is-amber"></span>
+              <span class="bt-swatch-dot is-cyan"></span>
+            </span>
+            <span class="bt-mode-copy">
+              <strong id="btColorModeLaneLabel" data-string="battleColorModeLane">Instrument colours</strong>
+              <span id="btColorModeLaneDesc" class="bt-mode-desc" data-string="battleColorModeLaneDesc">Kick = Magenta · Snare = Amber · Hat = Cyan</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bt-modal-section">
+        <h3 id="btAudioMixHeading" class="bt-modal-subheading" data-string="battleAudioMixLabel">Audio &amp; mix</h3>
+        <div class="bt-settings-audio-row">
+          <button id="btMonoBtn" class="bt-btn bt-btn-toggle" type="button" aria-pressed="false" data-string="battleStereo">Stereo</button>
+          <label class="bt-gain-wrap" for="btGainA">
+            <span id="btGainALabel" data-string="battleGainPlayer">You</span>
+            <input id="btGainA" class="bt-slider" type="range" min="0" max="150" value="100">
+          </label>
+          <label class="bt-gain-wrap" for="btGainB">
+            <span id="btGainBLabel" data-string="battleGainCpu">CPU</span>
+            <input id="btGainB" class="bt-slider" type="range" min="0" max="150" value="100">
+          </label>
+          <label class="bt-gain-wrap" for="btGainFx">
+            <span id="btGainFxLabel" data-string="battleGainFx">FX</span>
+            <input id="btGainFx" class="bt-slider" type="range" min="0" max="150" value="85">
+          </label>
+        </div>
+      </div>
+
+      <div class="bt-modal-section">
+        <h3 id="btGameplayHeading" class="bt-modal-subheading" data-string="battleGameplayLabel">Gameplay</h3>
+        <div class="bt-settings-pwr-row">
+          <button id="btPlayWhenReadyBtn" class="bt-btn bt-btn-toggle" type="button" aria-pressed="false" data-string="battlePlayWhenReady">
+            Play when ready
+          </button>
+          <span id="btPlayWhenReadyDesc" class="bt-settings-desc" data-string="battlePlayWhenReadyDesc">Hold the round clock until you press Lock In.</span>
+        </div>
+        <div class="bt-settings-pwr-row">
+          <button id="btReducedMotionBtn" class="bt-btn bt-btn-toggle" type="button" aria-pressed="false" data-string="battleReducedMotionLabel">
+            Reduced motion
+          </button>
+          <span id="btReducedMotionDesc" class="bt-settings-desc" data-string="battleReducedMotionDesc">Turns off particle bursts and pulsing animations.</span>
+        </div>
+      </div>
+
+      <div class="bt-modal-section">
+        <h3 id="btUsageHeading" class="bt-modal-subheading" data-string="usageSectionHeading">Usage export</h3>
+        <div class="bt-settings-usage-row">
+          <button id="btExportUsageBtn" class="bt-btn bt-btn-sm" type="button" data-string="usageExportButton" data-string-title="usageExportTitle">Export usage</button>
+          <button id="btClearUsageBtn" class="bt-btn bt-btn-sm" type="button" data-string="usageClearButton" data-string-title="usageClearTitle">Clear usage history</button>
+          <span id="btUsageStatus" class="bt-settings-desc" role="status" data-string="usageSectionDesc"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="btHelpOverlay" class="bt-modal-overlay" hidden>
+    <div class="bt-modal-dialog bt-help-dialog" role="dialog" aria-modal="true" aria-labelledby="btHelpTitle">
+      <div class="bt-modal-header">
+        <div>
+          <h2 id="btHelpTitle" class="bt-modal-title" data-string="battleHelpTitle">BeatBattle Quick Guide</h2>
+          <p id="btHelpSubtitle" class="bt-modal-subtitle" data-string="battleStepsSubheading">16 steps = 1 measure (4 beats)</p>
+        </div>
+        <button id="btHelpCloseBtn" class="bt-btn bt-btn-sm" type="button" data-string-aria="battleCloseLabel" aria-label="Close">✕</button>
+      </div>
+
+      <div class="bt-help-grid">
+        <div class="bt-help-card">
+          <h3 id="btHelpSplitHeading" class="bt-modal-subheading" data-string="battleHelpSplitTitle">Directional Split-Fill</h3>
+          <p id="btHelpSplitDesc" class="bt-help-copy" data-string="battleHelpSplitDesc">Lit = will sound, dark = silent. Top half is You; bottom half is CPU.</p>
+          <div class="bt-help-samples">
+            <div class="bt-help-sample">
+              <div class="bt-mini-pad is-yours"><span class="bt-mini-dot">●</span></div>
+              <span data-string="battleOwnerYours">Yours</span>
+            </div>
+            <div class="bt-help-sample">
+              <div class="bt-mini-pad is-theirs"><span class="bt-mini-dot is-hollow">○</span></div>
+              <span data-string="battleOwnerTheirs">Theirs</span>
+            </div>
+            <div class="bt-help-sample">
+              <div class="bt-mini-pad is-both"><span class="bt-mini-dot">●</span><span class="bt-mini-seam"></span><span class="bt-mini-dot is-hollow">○</span></div>
+              <span data-string="battleHelpBothLabel">Both</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bt-help-card">
+          <h3 id="btHelpDraftHeading" class="bt-modal-subheading" data-string="battleHelpDraftTitle">Draft Edits</h3>
+          <p id="btHelpDraftDesc" class="bt-help-copy" data-string="battleHelpDraftDesc">Hatched amber = Add (1-3 energy) · Dashed slash = Mute (0) · Emerald arrow = Slide (1).</p>
+          <div class="bt-help-samples">
+            <div class="bt-help-sample">
+              <div class="bt-mini-pad is-draft-add"><span class="bt-mini-tag">2⚡</span></div>
+              <span data-string="battleHelpAddLabel">Add</span>
+            </div>
+            <div class="bt-help-sample">
+              <div class="bt-mini-pad is-draft-mute"><span class="bt-mini-slash">✕</span><span class="bt-mini-tag">0</span></div>
+              <span data-string="battleHelpMuteLabel">Mute</span>
+            </div>
+            <div class="bt-help-sample bt-help-slide-pair">
+              <div class="bt-mini-pair">
+                <div class="bt-mini-pad is-slide-away">→</div>
+                <div class="bt-mini-pad is-slide-dest">→</div>
+              </div>
+              <span data-string="battleHelpSlideLabel">2-cell Slide</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bt-help-card">
+          <h3 id="btHelpRpsHeading" class="bt-modal-subheading" data-string="battleHelpRpsTitle">Instrument Triangle</h3>
+          <p id="btHelpRpsDesc" class="bt-help-copy" data-string="battleHelpRpsDesc">Kick beats Hat · Hat beats Snare · Snare beats Kick. Stack lanes for Synergy.</p>
+          <div class="bt-help-rps-row">
+            <span class="bt-rps-chip" data-string="battleHelpRpsChip1">● Kick &gt; ▲ Hat</span>
+            <span class="bt-rps-chip" data-string="battleHelpRpsChip2">▲ Hat &gt; ■ Snare</span>
+            <span class="bt-rps-chip" data-string="battleHelpRpsChip3">■ Snare &gt; ● Kick</span>
+          </div>
+        </div>
+
+        <div class="bt-help-card">
+          <h3 id="btHelpKeysHeading" class="bt-modal-subheading" data-string="battleHelpKeysTitle">Keyboard Shortcuts</h3>
+          <p id="btHelpKeysDesc" class="bt-help-copy" data-string="battleHelpKeysDesc">Arrows move · Space add/mute · Shift+Left/Right or drag to slide · R revert · P pause · Enter Lock In</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="btEndOverlay" class="bt-end-overlay" hidden>
+    <div class="bt-end-dialog" role="dialog" aria-modal="true" aria-labelledby="btEndTitle">
+      <div class="bt-end-header">
+        <div>
+          <h2 id="btEndTitle" class="bt-end-title" data-string="battleEndWin">You Win!</h2>
+          <p id="btEndSubtitle" class="bt-end-subtitle" data-string="battleEndLoopingNote">Final patterns keep playing while you review the match.</p>
+        </div>
+        <div class="bt-end-badges">
+          <span id="btEndDefeatedBadge" class="bt-defeated-pill" data-string="battleDefeatedBadge" hidden>Beaten</span>
+          <span id="btEndBestBadge" class="bt-best-pill">—</span>
+        </div>
+      </div>
+
+      <div class="bt-end-scoreboard">
+        <div id="btEndFinalScores" class="bt-end-final-scores"></div>
+        <table class="bt-end-table">
+          <thead>
+            <tr>
+              <th id="btEndColCategory" data-string="battleEndColCategory">Category</th>
+              <th id="btEndColA" data-string="battleYouLabel">You</th>
+              <th id="btEndColB" data-string="battleCpuLabel">CPU</th>
+            </tr>
+          </thead>
+          <tbody id="btEndBreakdownBody"></tbody>
+        </table>
+      </div>
+
+      <div class="bt-end-callouts">
+        <p id="btEndDecisive" class="bt-end-decisive"></p>
+        <p id="btEndTip" class="bt-end-tip"></p>
+      </div>
+
+      <div class="bt-end-actions">
+        <button id="btRematchBtn" class="bt-btn bt-btn-primary" type="button" data-string="battleEndRematch">Rematch</button>
+        <button id="btNextOpponentBtn" class="bt-btn" type="button" data-string="battleEndNextOpponent">Next opponent</button>
+        <button id="btInspectGridBtn" class="bt-btn" type="button" data-string="battleEndInspectGrid">View grid</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../v0.2.1/src/battle/main.js"></script>
+</body>
+</html>

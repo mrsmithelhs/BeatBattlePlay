@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>BeatBattle &amp; BeatBlocks</title>
+  <script>
+    // Intentional pre-paint FOUC guard: reads bb:theme:v1 directly in try/catch before CSS loads; runtime storage uses safeStorage.
+    try {
+      const savedTheme = localStorage.getItem('bb:theme:v1');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // Ignore unavailable storage before module boot
+    }
+  </script>
+  <link rel="stylesheet" href="./v0.2.1/src/ui/shell.css">
+  <style>
+    :root,
+    [data-theme='dark'] {
+      --bg: var(--app-bg);
+      --surface: var(--app-surface);
+      --surface-muted: var(--app-surface-2);
+      --border: var(--app-border);
+      --text: var(--app-text);
+      --muted: var(--app-muted);
+      --accent: var(--app-accent);
+      --live: #16a34a;
+      --live-hover: #15803d;
+      --live-badge: #86efac;
+      --status-ok: #86efac;
+      --status-err: #fda4af;
+    }
+    [data-theme='light'] {
+      --bg: var(--app-bg);
+      --surface: var(--app-surface);
+      --surface-muted: var(--app-surface-subtle);
+      --border: var(--app-border);
+      --text: var(--app-text);
+      --muted: var(--app-muted);
+      --accent: var(--app-accent);
+      --live: #15803d;
+      --live-hover: #166534;
+      --live-badge: #166534;
+      --status-ok: #166534;
+      --status-err: #be123c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--app-font);
+      padding: 12px 20px;
+    }
+    main {
+      width: 100%;
+      max-width: 980px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 24px;
+    }
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .home-header-copy {
+      min-width: 0;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 780px) {
+      .hub-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .card.is-live {
+        grid-column: span 2;
+      }
+      .card.is-soon {
+        grid-column: span 3;
+      }
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .card.is-live {
+      border-color: #22c55e;
+      background: rgba(22, 163, 74, 0.08);
+    }
+    .card.is-soon {
+      opacity: 0.88;
+    }
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .card.is-live .badge {
+      border-color: #22c55e;
+      color: var(--live-badge);
+    }
+    .card h2 {
+      margin: 6px 0 6px;
+      font-size: 18px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .cta {
+      display: inline-block;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--live);
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .cta:hover {
+      background: var(--live-hover);
+    }
+    .cta:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .slot-status {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: not-allowed;
+      background: transparent;
+      width: 100%;
+    }
+    .home-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-secondary {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+    .btn-secondary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .home-status {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--status-ok);
+    }
+    .home-status.is-error {
+      color: var(--status-err);
+    }
+    .home-status:empty {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="home-header-copy">
+        <h1 id="homeHeading">BeatBattle &amp; BeatBlocks</h1>
+        <p class="lead" id="homeLead">
+          Build rhythm programs with blocks in BeatBlocks, or face CPU opponents in 8-round BeatBattle.
+        </p>
+      </div>
+      <div class="app-topbar-actions">
+        <button id="homeThemeBtn" class="app-btn app-btn-sm" type="button">Light mode</button>
+      </div>
+    </header>
+    <section class="hub-grid" aria-label="Activities">
+      <article class="card is-live">
+        <div>
+          <span class="badge" id="badgeBeatBlocks">Ready now</span>
+          <h2 id="homeBeatBlocksTitle">BeatBlocks</h2>
+          <p id="homeBeatBlocksDesc">
+            Snap rhythm blocks together, hear your pattern, and check it against the timeline.
+          </p>
+        </div>
+        <a class="cta" id="homeLaunchBeatBlocks" href="./beatblocks/">Open BeatBlocks</a>
+      </article>
+
+      <article class="card is-live">
+        <div>
+          <span class="badge" id="badgeBeatBattle">Ready now</span>
+          <h2 id="homeBeatBattleTitle">BeatBattle vs-CPU</h2>
+          <p id="homeBeatBattleDesc">
+            Shape a 16-step drum pattern over 8 rounds, counter the CPU, and win the groove.
+          </p>
+        </div>
+        <a class="cta" id="homeLaunchBeatBattle" href="./battle/">Play BeatBattle</a>
+      </article>
+
+      <article class="card is-live">
+        <div>
+          <span class="badge" id="badgePlayground">Ready now</span>
+          <h2 id="homePlaygroundTitle">Classroom Playground</h2>
+          <p id="homePlaygroundDesc">
+            Build 1- or 2-measure grooves across 1 to 7 tracks with 18 voices, live tempo control, and JSON save/load.
+          </p>
+        </div>
+        <a class="cta" id="homeLaunchPlayground" href="./playground/">Open Playground</a>
+      </article>
+
+      <article class="card is-soon">
+        <div>
+          <span class="badge" id="badgeLeaderboard">Coming in a later slice</span>
+          <h2 id="homeLeaderboardTitle">Class Leaderboards</h2>
+          <p id="homeLeaderboardSoon">Local and class leaderboards are coming in a later slice.</p>
+        </div>
+        <button class="slot-status" id="slotLeaderboard" type="button" disabled>Coming in a later slice</button>
+      </article>
+
+      <article class="card is-soon">
+        <div>
+          <span class="badge" id="badgeMultiplayer">Coming in a later slice</span>
+          <h2 id="homeMultiplayerTitle">Classroom Lobby</h2>
+          <p id="homeMultiplayerSoon">Classroom multiplayer lobby &amp; coordination is coming in a later slice.</p>
+        </div>
+        <button class="slot-status" id="slotMultiplayer" type="button" disabled>Coming in a later slice</button>
+      </article>
+    </section>
+
+    <footer class="home-footer">
+      <button class="btn-secondary" id="homeResetHelpBtn" type="button">Reset help &amp; tips</button>
+      <a class="btn-secondary" id="homeCreditsLink" href="./credits/">Credits &amp; Attributions</a>
+      <span class="home-status" id="homeResetHelpStatus" role="status" aria-live="polite" aria-atomic="true"></span>
+    </footer>
+  </main>
+  <script type="module">
+    import { getStrings } from './v0.2.1/src/strings.js';
+    import { safeStorage } from './v0.2.1/src/ui/safeStorage.js';
+    import { resetAllHelpAndTips } from './v0.2.1/src/ui/tutorialOverlay.js';
+    import { loadThemeFromStorage, saveThemeToStorage } from './v0.2.1/src/playground/patternModel.js';
+    import { bootHostBridge, mountHostChrome } from './v0.2.1/src/integration/hostBridge.js';
+    bootHostBridge();
+    const strings = getStrings('en');
+    const homeThemeBtn = document.getElementById('homeThemeBtn');
+    mountHostChrome({
+      slotEl: homeThemeBtn?.parentElement,
+      insertBeforeEl: homeThemeBtn,
+      safeStorage,
+      strings,
+      onConnected: () => {
+        const slotMulti = document.getElementById('slotMultiplayer');
+        const badgeMulti = document.getElementById('badgeMultiplayer');
+        if (badgeMulti) badgeMulti.textContent = strings.homeLiveBadge;
+        if (slotMulti) slotMulti.textContent = strings.hostHomeCardLive;
+      },
+    });
+    let currentTheme = loadThemeFromStorage(safeStorage);
+    function applyTheme(nextTheme) {
+      currentTheme = nextTheme === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = currentTheme;
+      if (homeThemeBtn) {
+        homeThemeBtn.textContent = currentTheme === 'light' ? strings.pgThemeToDark : strings.pgThemeToLight;
+        homeThemeBtn.title = strings.pgThemeToggleTitle;
+        homeThemeBtn.setAttribute('aria-pressed', currentTheme === 'light' ? 'true' : 'false');
+      }
+    }
+    applyTheme(currentTheme);
+    homeThemeBtn?.addEventListener('click', () => {
+      const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      const saved = saveThemeToStorage(safeStorage, nextTheme);
+      applyTheme(saved.theme);
+    });
+    document.title = strings.appTitle;
+    document.getElementById('homeHeading').textContent = strings.homeHeading;
+    document.getElementById('homeLead').textContent = strings.homeLead;
+    document.getElementById('badgeBeatBlocks').textContent = strings.homeLiveBadge;
+    document.getElementById('homeBeatBlocksTitle').textContent = strings.homeBeatBlocksTitle;
+    document.getElementById('homeBeatBlocksDesc').textContent = strings.homeBeatBlocksDesc;
+    document.getElementById('homeLaunchBeatBlocks').textContent = strings.homeLaunchBeatBlocks;
+
+    document.getElementById('badgeBeatBattle').textContent = strings.homeLiveBadge;
+    document.getElementById('homeBeatBattleTitle').textContent = strings.homeBeatBattleTitle;
+    document.getElementById('homeBeatBattleDesc').textContent = strings.homeBeatBattleDesc;
+    document.getElementById('homeLaunchBeatBattle').textContent = strings.homeLaunchBeatBattle;
+
+    document.getElementById('badgePlayground').textContent = strings.homeLiveBadge;
+    document.getElementById('homePlaygroundTitle').textContent = strings.homePlaygroundTitle;
+    document.getElementById('homePlaygroundDesc').textContent = strings.homePlaygroundDesc;
+    document.getElementById('homeLaunchPlayground').textContent = strings.homeLaunchPlayground;
+
+    document.getElementById('badgeLeaderboard').textContent = strings.homeComingSoonBadge;
+    document.getElementById('homeLeaderboardTitle').textContent = strings.homeLeaderboardTitle;
+    document.getElementById('homeLeaderboardSoon').textContent = strings.homeLeaderboardSoon;
+    document.getElementById('slotLeaderboard').textContent = strings.homeComingSoonBadge;
+
+    document.getElementById('badgeMultiplayer').textContent = strings.homeComingSoonBadge;
+    document.getElementById('homeMultiplayerTitle').textContent = strings.homeMultiplayerTitle;
+    document.getElementById('homeMultiplayerSoon').textContent = strings.homeMultiplayerSoon;
+    document.getElementById('slotMultiplayer').textContent = strings.homeComingSoonBadge;
+
+    const resetHelpBtn = document.getElementById('homeResetHelpBtn');
+    const resetHelpStatus = document.getElementById('homeResetHelpStatus');
+    const creditsLink = document.getElementById('homeCreditsLink');
+    if (creditsLink) {
+      creditsLink.textContent = strings.homeCreditsLink;
+    }
+    resetHelpBtn.textContent = strings.homeResetHelpButton;
+    resetHelpBtn.title = strings.homeResetHelpTitle;
+    resetHelpBtn.addEventListener('click', () => {
+      const res = resetAllHelpAndTips(safeStorage);
+      const ok = Boolean(res?.tutorialCleared && res?.battleProgressUpdated);
+      const msg = ok ? strings.homeResetHelpDone : strings.homeResetHelpFailed;
+      resetHelpStatus.classList.toggle('is-error', !ok);
+      resetHelpStatus.textContent = '';
+      if (typeof queueMicrotask === 'function') {
+        queueMicrotask(() => {
+          resetHelpStatus.textContent = msg;
+        });
+      } else {
+        resetHelpStatus.textContent = msg;
+      }
+    });
+  </script>
+</body>
+</html>

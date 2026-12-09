@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Credits &amp; Attributions — BeatBattle &amp; BeatBlocks</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-muted: #172033;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --badge-bg: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    main {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+    }
+    .credits-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .credits-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-btn {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .nav-btn:hover,
+    .nav-btn:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+    .nav-btn-primary {
+      border-color: var(--accent);
+      background: var(--badge-bg);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    section {
+      margin-top: 20px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--accent);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .license-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--badge-bg);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    a.source-link {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-word;
+    }
+    a.source-link:hover,
+    a.source-link:focus-visible {
+      text-decoration: underline;
+      outline: none;
+    }
+    .credits-footer {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="credits-topbar">
+      <div>
+        <h1 id="creditsHeading">Credits &amp; Attributions</h1>
+        <p id="creditsLead" class="lead">
+          Open-source libraries, CC0 drum audio assets, and musical accompaniment arrangements used across BeatBattle, BeatBlocks, and Classroom Playground.
+        </p>
+      </div>
+      <nav class="credits-nav" aria-label="Navigation">
+        <a id="creditsBackHome" class="nav-btn nav-btn-primary" href="../">Back to Hub</a>
+        <a class="nav-btn" href="../beatblocks/">BeatBlocks</a>
+        <a class="nav-btn" href="../playground/">Playground</a>
+        <a class="nav-btn" href="../battle/">BeatBattle</a>
+      </nav>
+    </div>
+
+    <section aria-labelledby="creditsLibrariesHeading">
+      <h2 id="creditsLibrariesHeading">Third-Party Libraries</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Version / Source</th>
+              <th>License</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Blockly</td>
+              <td><code>blockly</code> 12.5.1</td>
+              <td><span class="license-pill">Apache-2.0</span></td>
+              <td>Visual rhythm block workspace and media icons (<code>vendor/blockly/</code>; <code>LICENSES/Apache-2.0-blockly.txt</code>).</td>
+            </tr>
+            <tr>
+              <td>Blockly Keyboard Navigation</td>
+              <td><code>@blockly/keyboard-navigation</code> 3.0.5</td>
+              <td><span class="license-pill">Apache-2.0</span></td>
+              <td>Optional keyboard navigation plugin (<code>vendor/blockly/keyboard-navigation.js</code>; <code>LICENSES/Apache-2.0-blockly-keyboard-navigation.txt</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="creditsAudioHeading">
+      <h2 id="creditsAudioHeading">CC0 Drum Audio &amp; Synthesized Voices</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Source</th>
+              <th>License</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Kit A Drum Samples (Kick, Snare, Hat)</td>
+              <td><code>assets/audio/kit-a-*.wav</code></td>
+              <td><span class="license-pill">CC0-1.0</span></td>
+              <td>Deterministic mono 16-bit 22,050 Hz PCM WAVs generated in-repo (<code>LICENSES/CC0-1.0.txt</code>).</td>
+            </tr>
+            <tr>
+              <td>Kit B Drum Samples (Kick, Snare, Hat)</td>
+              <td><code>assets/audio/kit-b-*.wav</code></td>
+              <td><span class="license-pill">CC0-1.0</span></td>
+              <td>Deterministic mono 16-bit 22,050 Hz PCM WAVs generated in-repo (<code>LICENSES/CC0-1.0.txt</code>).</td>
+            </tr>
+            <tr>
+              <td>Web Audio Synthesized Voices &amp; Accompaniment Synth</td>
+              <td><code>src/audio/synthKit.js</code>, <code>src/playground/soundBank.js</code>, <code>src/audio/accompanimentSynth.js</code></td>
+              <td><span class="license-pill">CC0-1.0</span></td>
+              <td>Zero-byte Web Audio synthesis (24 Playground voices and 11 melodic accompaniment voices).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="creditsArrangementsHeading">
+      <h2 id="creditsArrangementsHeading">Musical Accompaniment Arrangements</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Genre</th>
+              <th>Measures</th>
+              <th>Composer / Author</th>
+              <th>License</th>
+              <th>Attribution &amp; Source</th>
+            </tr>
+          </thead>
+          <tbody id="creditsArrangementsBody">
+            <tr>
+              <td colspan="6">Loading accompaniment catalog…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="credits-footer">
+      <span>All shipped audio assets are strictly CC0-1.0 / Unlicense under the 60 KB transfer budget.</span>
+      <a class="nav-btn" href="../">Back to Hub</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { ACCOMPANIMENT_CATALOG } from '../v0.2.1/src/audio/accompanimentCatalog.js';
+    import { getStrings } from '../v0.2.1/src/strings.js';
+
+    const strings = getStrings('en');
+    document.title = strings.creditsTitle;
+    document.getElementById('creditsHeading').textContent = strings.creditsHeading;
+    document.getElementById('creditsLead').textContent = strings.creditsLead;
+    document.getElementById('creditsBackHome').textContent = strings.creditsBackHome;
+    document.getElementById('creditsLibrariesHeading').textContent = strings.creditsLibrariesHeading;
+    document.getElementById('creditsAudioHeading').textContent = strings.creditsAudioHeading;
+    document.getElementById('creditsArrangementsHeading').textContent = strings.creditsArrangementsHeading;
+
+    const LICENSE_URLS = {
+      'cc0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'cc0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'unlicense': 'https://unlicense.org/',
+      'pd': 'https://creativecommons.org/publicdomain/mark/1.0/',
+      'pd / cc0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'cc-by': 'https://creativecommons.org/licenses/by/4.0/',
+      'cc-by-4.0': 'https://creativecommons.org/licenses/by/4.0/',
+      'cc-by-sa': 'https://creativecommons.org/licenses/by-sa/4.0/',
+      'cc-by-sa-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+      'cpdl': 'https://www.cpdl.org/wiki/index.php/ChoralWiki:CPDL',
+    };
+
+    const tbody = document.getElementById('creditsArrangementsBody');
+    tbody.innerHTML = '';
+
+    for (const piece of ACCOMPANIMENT_CATALOG) {
+      const tr = document.createElement('tr');
+
+      const titleTd = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = piece.title;
+      titleTd.appendChild(strong);
+
+      const genreTd = document.createElement('td');
+      genreTd.textContent = piece.genre;
+
+      const measuresTd = document.createElement('td');
+      measuresTd.textContent = `${piece.measures} (${piece.defaultBpm} BPM)`;
+
+      const composerTd = document.createElement('td');
+      composerTd.textContent = piece.composer || 'BeatBattle Project';
+
+      const licenseTd = document.createElement('td');
+      const licHref = LICENSE_URLS[String(piece.license || '').trim().toLowerCase()];
+      if (licHref) {
+        const pillLink = document.createElement('a');
+        pillLink.className = 'license-pill source-link';
+        pillLink.href = licHref;
+        pillLink.target = '_blank';
+        pillLink.rel = 'noopener noreferrer';
+        pillLink.textContent = piece.license;
+        licenseTd.appendChild(pillLink);
+      } else {
+        const pill = document.createElement('span');
+        pill.className = 'license-pill';
+        pill.textContent = piece.license;
+        licenseTd.appendChild(pill);
+      }
+
+      const attrTd = document.createElement('td');
+      const attrSpan = document.createElement('span');
+      attrSpan.textContent = piece.attribution + ' ';
+      attrTd.appendChild(attrSpan);
+
+      if (typeof piece.sourceUrl === 'string' && /^https?:\/\//i.test(piece.sourceUrl)) {
+        const link = document.createElement('a');
+        link.className = 'source-link';
+        link.href = piece.sourceUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Source';
+        attrTd.appendChild(link);
+      } else if (piece.sourceUrl) {
+        const srcSpan = document.createElement('code');
+        srcSpan.textContent = piece.sourceUrl;
+        attrTd.appendChild(srcSpan);
+      }
+
+      tr.append(titleTd, genreTd, measuresTd, composerTd, licenseTd, attrTd);
+      tbody.appendChild(tr);
+    }
+  </script>
+</body>
+</html>
