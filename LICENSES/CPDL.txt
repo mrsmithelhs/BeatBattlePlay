@@ -1,0 +1,12 @@
+Choral Public Domain Library (CPDL) License
+
+Attribution and ShareAlike license record for verified CPDL-sourced choral/classical
+note-event arrangements listed in ASSETS.md and attributed in site/credits/index.html.
+(Audio assets remain strictly CC0 / Unlicense per DECISION-012 & DECISION-020.)
+
+Full license text: https://www.cpdl.org/wiki/index.php/ChoralWiki:CPDL_License
+
+Summary of Terms:
+- Editions and arrangements distributed under the CPDL License may be copied, performed,
+  and adapted freely provided proper credit is given to the editor/arranger and source,
+  and any modified editions are distributed under the same CPDL License terms.

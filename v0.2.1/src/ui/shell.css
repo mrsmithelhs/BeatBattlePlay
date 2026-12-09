@@ -1,0 +1,245 @@
+/* Shared App Shell Tokens & Row-1 Chrome Primitives (Option A) */
+
+:root,
+[data-theme='dark'] {
+  --app-bg: #060912;
+  --app-surface: #0c1220;
+  --app-surface-2: #131c31;
+  --app-surface-elevated: #0b1120;
+  --app-surface-subtle: #090e1a;
+  --app-border: #1f2b45;
+  --app-border-strong: #374a70;
+  --app-text: #f1f5f9;
+  --app-muted: #94a3b8;
+  --app-accent: #22d3ee;
+  --app-accent-bright: #67e8f9;
+  --app-accent-soft: rgba(34, 211, 238, 0.16);
+  --app-accent-ink: #a5f3fc;
+  --app-primary-ink: #041018;
+  --app-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+[data-theme='light'] {
+  --app-bg: #eef2f7;
+  --app-surface: #ffffff;
+  --app-surface-2: #e2e8f0;
+  --app-surface-elevated: #ffffff;
+  --app-surface-subtle: #f1f5f9;
+  --app-border: #64748b;
+  --app-border-strong: #475569;
+  --app-text: #0f172a;
+  --app-muted: #475569;
+  --app-accent: #0369a1;
+  --app-accent-bright: #0284c7;
+  --app-accent-soft: rgba(2, 132, 199, 0.14);
+  --app-accent-ink: #075985;
+  --app-primary-ink: #ffffff;
+}
+
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 12px;
+  min-height: 40px;
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.app-brand-group,
+.app-topbar-left,
+.app-topbar-actions,
+.app-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.app-topbar-actions,
+.app-topbar-right {
+  flex-shrink: 0;
+}
+
+.app-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--app-muted);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-home-link:hover,
+.app-home-link:focus-visible {
+  color: var(--app-text);
+  border-color: var(--app-accent);
+  outline: none;
+}
+
+.app-home-link:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 1px;
+}
+
+.app-wordmark {
+  margin: 0 2px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--app-accent) 0%, #9333ea 52%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--app-border-strong);
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  border-radius: 5px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-btn-sm {
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.app-btn-icon {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+.app-btn:hover:not(:disabled) {
+  border-color: var(--app-accent);
+}
+
+.app-btn:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 1px;
+}
+
+.app-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.app-btn-toggle[aria-pressed='true'] {
+  background: var(--app-accent-soft);
+  border-color: var(--app-accent);
+  color: var(--app-accent-ink);
+}
+
+/* Trusted Classroom Host Chrome & Diagnostics Modal (mounted only in verified GAS mode) */
+.app-host-pill {
+  border-color: #22c55e;
+  color: var(--app-text);
+  gap: 6px;
+}
+
+.app-host-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.app-host-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40000;
+  background: rgba(2, 6, 23, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.app-host-modal {
+  width: min(460px, 100%);
+  background: var(--app-surface-elevated);
+  border: 1px solid var(--app-border-strong);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--app-text);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-host-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-host-modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.app-host-kv {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  font-size: 12px;
+}
+
+.app-host-kv dt {
+  color: var(--app-muted);
+  font-weight: 700;
+}
+
+.app-host-kv dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.app-host-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-host-output {
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--app-border);
+  background: var(--app-bg);
+  color: var(--app-accent-ink);
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 180px;
+  overflow: auto;
+}
