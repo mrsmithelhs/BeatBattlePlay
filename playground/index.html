@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Classroom Playground</title>
+  <script>
+    // Intentional pre-paint FOUC guard: reads bb:theme:v1 directly in try/catch before CSS loads; runtime storage uses safeStorage.
+    try {
+      const savedTheme = localStorage.getItem('bb:theme:v1');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // Ignore unavailable storage before module boot
+    }
+  </script>
+  <link rel="stylesheet" href="../v0.2.3/src/ui/shell.css">
+  <link rel="stylesheet" href="../v0.2.3/src/ui/tutorialOverlay.css">
+  <link rel="stylesheet" href="../v0.2.3/src/playground/styles.css">
+</head>
+<body>
+  <div class="pg-app" id="pgApp">
+    <header class="pg-topbar app-topbar">
+      <div class="pg-brand-group app-brand-group">
+        <a id="pgHomeLink" class="pg-nav-link app-home-link" href="../">← Home</a>
+        <h1 id="pgLogo" class="pg-logo app-wordmark">PLAYGROUND</h1>
+        <input
+          id="pgNameInput"
+          class="pg-name-input"
+          type="text"
+          maxlength="48"
+          aria-label="Pattern name"
+          value="Classroom Groove"
+        >
+        <select id="pgPresetSelect" class="pg-select" aria-label="Presets"></select>
+      </div>
+
+      <div class="pg-topbar-actions app-topbar-actions">
+        <button id="pgUndoBtn" class="pg-btn pg-btn-sm app-btn app-btn-sm" type="button" disabled>Undo</button>
+        <button id="pgClearBtn" class="pg-btn pg-btn-sm app-btn app-btn-sm" type="button">Clear</button>
+        <button id="pgLoadBtn" class="pg-btn pg-btn-sm app-btn app-btn-sm" type="button">Load JSON</button>
+        <input id="pgFileInput" type="file" accept=".json,application/json" hidden>
+        <button id="pgSaveBtn" class="pg-btn pg-btn-sm pg-btn-accent app-btn app-btn-sm" type="button">Save JSON</button>
+        <button id="pgThemeBtn" class="pg-btn pg-btn-sm app-btn app-btn-sm" type="button">Light mode</button>
+        <button id="pgMuteBtn" class="pg-btn pg-btn-icon pg-btn-toggle app-btn app-btn-icon app-btn-toggle" type="button" aria-pressed="false" aria-label="Mute" title="Mute">🔊</button>
+        <button id="pgHelpBtn" class="pg-btn pg-btn-icon app-btn app-btn-icon" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Help" title="Help">?</button>
+      </div>
+    </header>
+
+    <div class="pg-toast-wrap">
+      <div id="pgNoticeBanner" class="pg-notice" role="status" aria-live="polite" hidden></div>
+      <div id="pgAlertBanner" class="pg-notice is-error" role="alert" hidden></div>
+    </div>
+
+    <section class="pg-transport" aria-label="Transport and tempo controls">
+      <button id="pgPlayBtn" class="pg-btn pg-btn-primary pg-play-btn" type="button" aria-pressed="false">▶ Play</button>
+
+      <div class="pg-control-block">
+        <span id="pgTempoLabel" class="pg-field-label">Tempo</span>
+        <div id="pgBpmPills" class="pg-pill-group" role="group" aria-labelledby="pgTempoLabel">
+          <button class="pg-pill-btn" type="button" data-bpm="60" aria-pressed="false">60</button>
+          <button class="pg-pill-btn" type="button" data-bpm="95" aria-pressed="true">95</button>
+          <button class="pg-pill-btn" type="button" data-bpm="120" aria-pressed="false">120</button>
+        </div>
+        <div class="pg-bpm-stepper">
+          <button id="pgBpmMinusBtn" class="pg-btn pg-btn-nudge" type="button" aria-label="Decrease tempo by 1 BPM">−</button>
+          <input
+            id="pgBpmInput"
+            class="pg-bpm-input"
+            type="number"
+            min="40"
+            max="180"
+            step="1"
+            value="95"
+            aria-label="Tempo in BPM (40 to 180)"
+          >
+          <button id="pgBpmPlusBtn" class="pg-btn pg-btn-nudge" type="button" aria-label="Increase tempo by 1 BPM">+</button>
+          <span id="pgBpmUnit" class="pg-bpm-unit">BPM</span>
+        </div>
+        <span id="pgPendingBpm" class="pg-pending-badge" hidden>→ 120 next measure</span>
+      </div>
+
+      <div class="pg-control-block">
+        <span id="pgMeasuresLabel" class="pg-field-label">Measures</span>
+        <div class="pg-pill-group" role="group" aria-labelledby="pgMeasuresLabel">
+          <button id="pgMeasure1Btn" class="pg-pill-btn" type="button" aria-pressed="true">1 measure (16)</button>
+          <button id="pgMeasure2Btn" class="pg-pill-btn" type="button" aria-pressed="false">2 measures (32)</button>
+        </div>
+        <button id="pgCopyMeasureBtn" class="pg-btn pg-btn-sm" type="button" hidden>Copy M1 → M2</button>
+      </div>
+
+      <div class="pg-control-block">
+        <span id="pgRollLabel" class="pg-field-label">Roll</span>
+        <div id="pgRollPills" class="pg-pill-group" role="group" aria-labelledby="pgRollLabel">
+          <button class="pg-pill-btn" type="button" data-roll-level="1" aria-pressed="true">1×</button>
+          <button class="pg-pill-btn" type="button" data-roll-level="2" aria-pressed="false">2×</button>
+          <button class="pg-pill-btn" type="button" data-roll-level="3" aria-pressed="false">3×</button>
+          <button class="pg-pill-btn" type="button" data-roll-level="4" aria-pressed="false">4×</button>
+        </div>
+      </div>
+
+      <div class="pg-swing-group" role="group" aria-labelledby="pgSwingLabel">
+        <span id="pgSwingLabel" class="pg-field-label">Swing</span>
+        <div id="pgSwingPills" class="pg-pill-group">
+          <button class="pg-pill-btn" type="button" data-swing="straight" aria-pressed="true">Straight</button>
+          <button class="pg-pill-btn" type="button" data-swing="light" aria-pressed="false">Light</button>
+          <button class="pg-pill-btn" type="button" data-swing="jazz" aria-pressed="false">Jazz</button>
+        </div>
+      </div>
+
+      <div class="pg-transport-right">
+        <button id="pgAddTrackBtn" class="pg-btn pg-btn-sm pg-add-track-btn" type="button">+ Add Track (3/7)</button>
+      </div>
+    </section>
+
+    <section id="pgAccompStrip" class="pg-accomp-strip" aria-label="Accompaniment controls">
+      <span id="pgAccompLabel" class="pg-field-label">Accompaniment</span>
+      <select id="pgAccompSelect" class="pg-select pg-accomp-select" aria-label="Accompaniment piece"></select>
+      <button id="pgAccompMatchBtn" class="pg-btn pg-btn-sm" type="button" disabled>Match BPM/Swing</button>
+      <div class="pg-accomp-vol-wrap">
+        <label id="pgAccompVolLabel" class="pg-field-label" for="pgAccompVolInput">Vol</label>
+        <input id="pgAccompVolInput" class="pg-accomp-vol" type="range" min="0" max="100" value="70" aria-label="Accompaniment volume">
+        <span id="pgAccompVolPct" class="pg-accomp-vol-pct">70%</span>
+      </div>
+      <div id="pgAccompStems" class="pg-pill-group pg-accomp-stems" role="group" aria-label="Accompaniment stems">
+        <button id="pgStemBassBtn" class="pg-pill-btn pg-stem-btn" type="button" data-stem="bass" aria-pressed="true">Bass</button>
+        <button id="pgStemChordsBtn" class="pg-pill-btn pg-stem-btn" type="button" data-stem="chords" aria-pressed="true">Chords</button>
+        <button id="pgStemLeadBtn" class="pg-pill-btn pg-stem-btn" type="button" data-stem="lead" aria-pressed="true">Lead</button>
+      </div>
+      <span id="pgAccompMeasureBadge" class="pg-steps-badge pg-accomp-measure-badge">Off</span>
+    </section>
+
+    <main class="pg-main">
+      <section id="pgGridPanel" class="pg-grid-panel" aria-label="Step sequencer grid">
+        <div id="pgGridMatrix" class="pg-grid-matrix">
+          <div class="pg-ruler-row">
+            <div class="pg-rail-header">
+              <span id="pgTrackRailHeader">Track / Sound</span>
+              <span id="pgStepsBadge" class="pg-steps-badge">16 steps</span>
+            </div>
+            <div id="pgStepHeaders" class="pg-step-headers"></div>
+          </div>
+
+          <div id="pgTracksWrap" class="pg-tracks-wrap">
+            <div id="pgGridRows" class="pg-grid-rows"></div>
+            <div id="pgPlayheadOverlay" class="pg-playhead-overlay" aria-hidden="true">
+              <div id="pgPlayhead" class="pg-playhead" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pg-footer">
+      <span id="pgShortcutsHint" class="pg-shortcuts-hint"></span>
+      <span id="pgSummaryLine" class="pg-summary-line"></span>
+    </footer>
+  </div>
+
+  <div id="pgHelpOverlay" class="pg-modal-overlay" hidden>
+    <div class="pg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pgHelpTitle">
+      <div class="pg-modal-header">
+        <div>
+          <h2 id="pgHelpTitle" class="pg-modal-title">Classroom Playground Quick Guide</h2>
+          <p id="pgHelpSubtitle" class="pg-modal-subtitle">1 to 7 tracks · 16 or 32 steps · 24 voices</p>
+        </div>
+        <button id="pgHelpCloseBtn" class="pg-btn pg-btn-sm" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="pg-help-grid">
+        <div class="pg-help-card">
+          <h3 id="pgHelpTracksHeading" class="pg-help-heading">Tracks &amp; 24 Voices</h3>
+          <p id="pgHelpTracksDesc" class="pg-help-copy"></p>
+        </div>
+        <div class="pg-help-card">
+          <h3 id="pgHelpMixHeading" class="pg-help-heading">Volume, Mute &amp; Solo</h3>
+          <p id="pgHelpMixDesc" class="pg-help-copy"></p>
+        </div>
+        <div class="pg-help-card">
+          <h3 id="pgHelpRollsHeading" class="pg-help-heading">Drumrolls &amp; Swing</h3>
+          <p id="pgHelpRollsDesc" class="pg-help-copy"></p>
+        </div>
+        <div class="pg-help-card">
+          <h3 id="pgHelpIoHeading" class="pg-help-heading">Presets, Tempo &amp; JSON</h3>
+          <p id="pgHelpIoDesc" class="pg-help-copy"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../v0.2.3/src/playground/main.js"></script>
+</body>
+</html>

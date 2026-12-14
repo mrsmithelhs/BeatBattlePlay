@@ -1,0 +1,319 @@
+/* TechExam target-free /techexam/ surface layout & verdict styles (zero box-shadow) */
+
+.te-gate-screen {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bb-bg);
+  color: var(--bb-text);
+}
+
+.te-gate-screen[hidden] {
+  display: none;
+}
+
+.te-gate-card {
+  width: min(460px, 100%);
+  padding: 24px 26px;
+  border-radius: 12px;
+  border: 1px solid var(--bb-border-strong);
+  background: var(--bb-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.te-gate-brand {
+  font-size: 14px;
+}
+
+.te-gate-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--bb-text);
+}
+
+.te-gate-message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--bb-muted);
+}
+
+.te-gate-card.is-error {
+  border-color: var(--bb-danger);
+}
+
+.te-gate-card.is-error .te-gate-title {
+  color: var(--bb-danger-ink);
+}
+
+.te-app {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bb-bg);
+  color: var(--bb-text);
+}
+
+.te-app[hidden] {
+  display: none;
+}
+
+.te-topbar {
+  min-height: 40px;
+  padding: 4px 10px;
+  z-index: 20;
+}
+
+.te-brand-group {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 8px;
+}
+
+.te-logo {
+  font-size: 15px;
+}
+
+.te-item-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--bb-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.te-tempo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--bb-border-strong);
+  background: var(--bb-surface-2);
+  color: var(--bb-accent-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.te-toolbar-actions {
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.te-prompt-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  min-height: 34px;
+  background: var(--bb-surface-2);
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.te-prompt-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--bb-text);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.te-prompt-badges {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  max-width: 48%;
+}
+
+.te-constraint-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--bb-accent);
+  background: var(--bb-accent-soft);
+  color: var(--bb-accent-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.te-constraint-badge[hidden] {
+  display: none;
+}
+
+.te-main {
+  display: grid;
+  grid-template-columns: minmax(420px, 53fr) minmax(380px, 47fr);
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#teBlocklyDiv {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+}
+
+/* Override vendored Blockly cursor URLs (.cur files omitted from media/) to avoid 404s */
+.te-app .blocklyDragging.blocklyDraggingDelete,
+.te-app .blocklyDragging.blocklyDraggingDelete .blocklyField,
+.te-app .blocklyToolboxDelete,
+.te-app .blocklyToolboxDelete .blocklyToolboxCategoryLabel {
+  cursor: not-allowed !important;
+}
+
+.te-app .blocklyToolboxGrab {
+  cursor: grabbing !important;
+}
+
+.te-right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.te-result-panel {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--bb-border-strong);
+  background: var(--bb-surface-subtle);
+}
+
+.te-result-panel[hidden] {
+  display: none;
+}
+
+.te-result-panel.is-matched {
+  border-color: var(--bb-match);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.te-result-panel.is-close {
+  border-color: var(--bb-not-yet);
+  background: var(--bb-warn-soft);
+}
+
+.te-result-panel.is-failed {
+  border-color: var(--bb-danger);
+  background: var(--bb-danger-soft);
+}
+
+.te-result-panel.is-needs-review {
+  border-color: var(--bb-accent);
+  background: var(--bb-info-soft);
+}
+
+.te-result-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.te-result-heading {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bb-muted);
+}
+
+.te-result-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 1px solid var(--bb-border-strong);
+  background: var(--bb-surface-2);
+  color: var(--bb-text);
+}
+
+.te-result-panel.is-matched .te-result-status {
+  border-color: var(--bb-match);
+  color: var(--bb-match-ink);
+}
+
+.te-result-panel.is-close .te-result-status {
+  border-color: var(--bb-not-yet);
+  color: var(--bb-warn-ink);
+}
+
+.te-result-panel.is-failed .te-result-status {
+  border-color: var(--bb-danger);
+  color: var(--bb-danger-ink);
+}
+
+.te-result-panel.is-needs-review .te-result-status {
+  border-color: var(--bb-accent);
+  color: var(--bb-info-ink);
+}
+
+.te-result-summary {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bb-text);
+  min-width: 0;
+}
+
+.te-result-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.te-result-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-surface);
+  color: var(--bb-muted);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.te-result-warnings {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--bb-warn-ink);
+}
+
+.te-result-warnings[hidden] {
+  display: none;
+}

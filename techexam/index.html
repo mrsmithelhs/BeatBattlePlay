@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>BeatBlocks Practice</title>
+  <script>
+    // Intentional read-only pre-paint FOUC guard: reads bb:theme:v1 in try/catch before CSS loads; never writes storage.
+    try {
+      const savedTheme = localStorage.getItem('bb:theme:v1');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // Ignore unavailable storage before module boot
+    }
+  </script>
+  <link rel="stylesheet" href="../v0.2.3/src/ui/shell.css">
+  <link rel="stylesheet" href="../v0.2.3/src/beatblocks/ui/styles.css">
+  <link rel="stylesheet" href="../v0.2.3/src/techexam/styles.css">
+</head>
+<body>
+  <div id="teGateScreen" class="te-gate-screen">
+    <div class="te-gate-card" role="status" aria-live="polite">
+      <span class="te-gate-brand app-wordmark">BEAT BLOCKS</span>
+      <h1 id="teGateTitle" class="te-gate-title">TechExam Workspace</h1>
+      <p id="teGateMessage" class="te-gate-message">This workspace opens only inside TechExam.</p>
+    </div>
+  </div>
+
+  <div id="tePracticeWorkspaceArea" class="te-app" hidden>
+    <header class="te-topbar app-topbar">
+      <div class="te-brand-group app-brand-group">
+        <span id="teLogo" class="te-logo app-wordmark">BEAT BLOCKS</span>
+        <h1 id="teItemTitle" class="te-item-title"></h1>
+        <span id="teTempoBadge" class="te-tempo-badge">120 BPM</span>
+      </div>
+
+      <div class="te-toolbar-actions app-topbar-actions">
+        <button id="tePlayBtn" class="bb-btn bb-btn-primary" type="button" aria-pressed="false">Play</button>
+        <button id="teLoopBtn" class="bb-btn bb-btn-toggle" type="button" aria-pressed="false">Loop: Once</button>
+        <button id="teMuteBtn" class="bb-btn bb-btn-icon bb-btn-toggle app-btn app-btn-icon app-btn-toggle" type="button" aria-pressed="false" aria-label="Mute" title="Mute">🔊</button>
+        <button id="teResetBtn" class="bb-btn" type="button">Reset to starter</button>
+      </div>
+    </header>
+
+    <section class="te-prompt-strip" aria-label="Practice prompt">
+      <p id="tePromptText" class="te-prompt-text"></p>
+      <div class="te-prompt-badges">
+        <span id="teConstraintBadge" class="te-constraint-badge" hidden></span>
+        <span id="tePreviewPill" class="bb-status-pill" role="status"></span>
+      </div>
+    </section>
+
+    <main class="te-main">
+      <section class="bb-editor-panel te-editor-panel" aria-label="Block editor">
+        <div id="teBlocklyDiv"></div>
+      </section>
+
+      <section id="teTimelinePanel" class="bb-timeline-panel te-right-panel" aria-label="Timeline">
+        <div id="teTimelineMount" class="bb-view-pane"></div>
+
+        <section id="teResultPanel" class="te-result-panel" aria-live="polite" hidden>
+          <div class="te-result-header">
+            <span id="teResultHeading" class="te-result-heading">Official Result</span>
+            <span id="teResultStatusBadge" class="te-result-status"></span>
+            <span id="teResultSummary" class="te-result-summary"></span>
+          </div>
+          <div class="te-result-details">
+            <span id="teResultMatchedCount" class="te-result-chip"></span>
+            <span id="teResultMissingCount" class="te-result-chip"></span>
+            <span id="teResultExtraCount" class="te-result-chip"></span>
+          </div>
+          <p id="teResultWarnings" class="te-result-warnings" hidden></p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="../v0.2.3/vendor/blockly/blockly_compressed.js"></script>
+  <script src="../v0.2.3/vendor/blockly/blocks_compressed.js"></script>
+  <script src="../v0.2.3/vendor/blockly/msg/en.js"></script>
+  <script src="../v0.2.3/vendor/blockly/keyboard-navigation.js"></script>
+  <script type="module" src="../v0.2.3/src/techexam/main.js"></script>
+</body>
+</html>

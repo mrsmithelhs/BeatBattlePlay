@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>BeatBlocks</title>
+  <script>
+    // Intentional pre-paint FOUC guard: reads bb:theme:v1 directly in try/catch before CSS loads; runtime storage uses safeStorage.
+    try {
+      const savedTheme = localStorage.getItem('bb:theme:v1');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // Ignore unavailable storage before module boot
+    }
+  </script>
+  <link rel="stylesheet" href="../v0.2.3/src/ui/shell.css">
+  <link rel="stylesheet" href="../v0.2.3/src/ui/tutorialOverlay.css">
+  <link rel="stylesheet" href="../v0.2.3/src/beatblocks/ui/styles.css">
+</head>
+<body>
+  <div class="bb-app">
+    <header class="bb-topbar app-topbar">
+      <div class="bb-brand-group app-brand-group">
+        <a id="bbHomeLink" class="bb-home-link app-home-link" href="../">← Home</a>
+        <h1 id="bbLogo" class="bb-logo app-wordmark">BEAT BLOCKS</h1>
+        <div class="bb-challenge-wrap">
+          <label id="bbChallengeLabel" class="bb-field-label" for="bbChallengeSelect">Challenge</label>
+          <select id="bbChallengeSelect" class="bb-select"></select>
+          <span id="bbChallengeBadge" class="bb-badge">Required</span>
+        </div>
+      </div>
+
+      <div class="bb-topbar-actions app-topbar-actions">
+        <button id="bbThemeBtn" class="bb-btn bb-btn-sm app-btn app-btn-sm" type="button">Light mode</button>
+        <button id="bbMuteBtn" class="bb-btn bb-btn-icon bb-btn-toggle app-btn app-btn-icon app-btn-toggle" type="button" aria-pressed="false" aria-label="Mute" title="Mute">🔊</button>
+        <button id="bbHelpBtn" class="bb-btn bb-btn-icon app-btn app-btn-icon" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Help" title="Help">?</button>
+      </div>
+    </header>
+
+    <section id="bbActionStrip" class="bb-action-strip" aria-label="Playback and workspace controls">
+      <button id="bbRunBtn" class="bb-btn bb-btn-primary" type="button" aria-pressed="false">Run</button>
+      <button id="bbLoopBtn" class="bb-btn bb-btn-toggle" type="button" aria-pressed="false">Loop: Once</button>
+      <div class="bb-speed-block">
+        <span id="bbSpeedLabel" class="bb-field-label">Speed</span>
+        <button id="bbSpeedBtn" class="bb-speed-dropdown-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bbSpeedLabel bbSpeedBtnName bbSpeedBtnBpm">
+          <span id="bbSpeedBtnPulse" class="bb-speed-btn-pulse" aria-hidden="true"></span>
+          <span id="bbSpeedBtnName" class="bb-dropdown-btn-name">Slow</span>
+          <span id="bbSpeedBtnBpm" class="bb-bpm-sub">60 BPM</span>
+          <span class="bb-dropdown-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="bbSpeedPopover" class="bb-speed-popover" hidden></div>
+      </div>
+      <div id="bbMeasuresGroup" class="bb-measures-group" role="group" aria-labelledby="bbMeasuresLabel" hidden>
+        <span id="bbMeasuresLabel" class="bb-speed-label">Measures</span>
+        <div id="bbMeasuresBtns" class="bb-measures-btns"></div>
+      </div>
+      <div class="bb-action-right">
+        <button id="bbDeleteBtn" class="bb-btn" type="button" disabled>Delete block</button>
+        <button id="bbResetBtn" class="bb-btn" type="button">Reset starter</button>
+      </div>
+    </section>
+
+    <section class="bb-status-strip">
+      <p id="bbPromptText" class="bb-prompt-text"></p>
+      <div class="bb-banners">
+        <div id="bbStarterNotice" class="bb-notice" hidden>
+          <span id="bbStarterNoticeText"></span>
+          <button id="bbStarterResetBtn" class="bb-notice-btn" type="button"></button>
+          <button id="bbStarterDismissBtn" class="bb-notice-btn" type="button"></button>
+        </div>
+        <div id="bbStorageNotice" class="bb-notice" hidden>
+          <span id="bbStorageNoticeText"></span>
+        </div>
+        <div id="bbWorkspaceNotice" class="bb-notice" role="status" hidden>
+          <span id="bbWorkspaceNoticeText"></span>
+          <button id="bbUndoLoadBtn" class="bb-notice-btn" type="button" hidden>Undo</button>
+        </div>
+        <div id="bbStatusPill" class="bb-status-pill" role="status"></div>
+      </div>
+    </section>
+
+    <main class="bb-main">
+      <section class="bb-editor-panel" aria-label="Block editor">
+        <div id="blocklyDiv"></div>
+      </section>
+      <section id="bbTimelinePanel" class="bb-timeline-panel" aria-label="Timeline">
+        <div class="bb-panel-toolbar">
+          <div id="bbViewToggleGroup" class="bb-view-toggle" role="group" aria-label="Output view">
+            <button id="bbViewTimelineBtn" class="bb-view-btn" type="button" aria-pressed="true">Timeline</button>
+            <button id="bbViewPatternBtn" class="bb-view-btn" type="button" aria-pressed="false">Pattern Grid (3 × 16)</button>
+          </div>
+          <div class="bb-panel-actions">
+            <div id="bbWorkspaceIoGroup" class="bb-workspace-io" hidden>
+              <button id="bbSaveJsonBtn" class="bb-btn bb-btn-compact" type="button">Save JSON</button>
+              <button id="bbLoadJsonBtn" class="bb-btn bb-btn-compact" type="button">Load JSON</button>
+              <input id="bbWorkspaceFileInput" type="file" accept=".json,application/json" hidden>
+            </div>
+            <button id="bbPlayBattleBtn" class="bb-btn bb-btn-battle" type="button">Play in BeatBattle</button>
+          </div>
+        </div>
+        <div id="bbAccompStrip" class="bb-accomp-strip" aria-label="Accompaniment">
+          <label id="bbAccompLabel" class="bb-field-label" for="bbAccompSelect">Accompaniment</label>
+          <select id="bbAccompSelect" class="bb-select bb-accomp-select"></select>
+          <button id="bbAccompSuggestedBtn" class="bb-btn bb-btn-compact" type="button" hidden>Use suggested</button>
+          <div class="bb-accomp-vol-wrap">
+            <label id="bbAccompVolLabel" class="bb-field-label" for="bbAccompVolInput">Vol</label>
+            <input id="bbAccompVolInput" class="bb-accomp-vol" type="range" min="0" max="100" value="70" aria-label="Accompaniment volume">
+          </div>
+          <span id="bbAccompMeasureBadge" class="bb-status-pill bb-accomp-measure-pill">Off</span>
+        </div>
+        <div id="bbTriggerPads" class="bb-trigger-pads" role="group" aria-label="Live trigger pads" hidden>
+          <span id="bbTriggerPadsLabel" class="bb-field-label">Triggers</span>
+          <div class="bb-trigger-pads-row">
+            <button id="bbTriggerPad1" class="bb-trigger-pad" type="button" data-trigger-id="1" aria-pressed="false" disabled>
+              <span class="bb-trigger-pad-key">1</span>
+              <span class="bb-trigger-pad-text">
+                <span class="bb-trigger-pad-state">Not placed</span>
+                <span class="bb-trigger-pad-mode" hidden></span>
+              </span>
+            </button>
+            <button id="bbTriggerPad2" class="bb-trigger-pad" type="button" data-trigger-id="2" aria-pressed="false" disabled>
+              <span class="bb-trigger-pad-key">2</span>
+              <span class="bb-trigger-pad-text">
+                <span class="bb-trigger-pad-state">Not placed</span>
+                <span class="bb-trigger-pad-mode" hidden></span>
+              </span>
+            </button>
+            <button id="bbTriggerPad3" class="bb-trigger-pad" type="button" data-trigger-id="3" aria-pressed="false" disabled>
+              <span class="bb-trigger-pad-key">3</span>
+              <span class="bb-trigger-pad-text">
+                <span class="bb-trigger-pad-state">Not placed</span>
+                <span class="bb-trigger-pad-mode" hidden></span>
+              </span>
+            </button>
+            <button id="bbTriggerPad4" class="bb-trigger-pad" type="button" data-trigger-id="4" aria-pressed="false" disabled>
+              <span class="bb-trigger-pad-key">4</span>
+              <span class="bb-trigger-pad-text">
+                <span class="bb-trigger-pad-state">Not placed</span>
+                <span class="bb-trigger-pad-mode" hidden></span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <div id="bbTimelineMount" class="bb-view-pane"></div>
+        <div id="bbPatternMount" class="bb-view-pane" hidden></div>
+      </section>
+    </main>
+
+    <footer class="bb-footer">
+      <span id="bbShortcutsHint" class="bb-shortcuts-hint"></span>
+      <div class="bb-footer-actions">
+        <span id="bbUsageNotice" class="bb-usage-notice" role="status" hidden></span>
+        <button id="bbExportUsageBtn" class="bb-footer-toggle" type="button">Export usage</button>
+        <button id="bbClearUsageBtn" class="bb-footer-toggle" type="button">Clear usage history</button>
+        <button
+          id="bbSingleKeyLoopBtn"
+          class="bb-footer-toggle"
+          type="button"
+          aria-pressed="true"
+        ></button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="bbHelpOverlay" class="bb-modal-overlay" hidden>
+    <div class="bb-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="bbHelpTitle">
+      <div class="bb-modal-header">
+        <div>
+          <h2 id="bbHelpTitle" class="bb-modal-title">BeatBlocks Quick Guide</h2>
+          <p id="bbHelpSubtitle" class="bb-modal-subtitle">16 steps = 1 measure (4 beats)</p>
+        </div>
+        <button id="bbHelpCloseBtn" class="bb-btn bb-btn-compact" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="bb-help-grid">
+        <div class="bb-help-card">
+          <h3 id="bbHelpBlocksHeading" class="bb-help-heading">Rhythm Blocks</h3>
+          <p id="bbHelpBlocksDesc" class="bb-help-copy"></p>
+        </div>
+        <div class="bb-help-card">
+          <h3 id="bbHelpPlaybackHeading" class="bb-help-heading">Run, Loop &amp; Speed</h3>
+          <p id="bbHelpPlaybackDesc" class="bb-help-copy"></p>
+        </div>
+        <div class="bb-help-card">
+          <h3 id="bbHelpTimelineHeading" class="bb-help-heading">Timeline &amp; Pattern Grid</h3>
+          <p id="bbHelpTimelineDesc" class="bb-help-copy"></p>
+        </div>
+        <div class="bb-help-card">
+          <h3 id="bbHelpBridgeHeading" class="bb-help-heading">Save, Load &amp; BeatBattle</h3>
+          <p id="bbHelpBridgeDesc" class="bb-help-copy"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../v0.2.3/vendor/blockly/blockly_compressed.js"></script>
+  <script src="../v0.2.3/vendor/blockly/blocks_compressed.js"></script>
+  <script src="../v0.2.3/vendor/blockly/msg/en.js"></script>
+  <script src="../v0.2.3/vendor/blockly/keyboard-navigation.js"></script>
+  <script type="module" src="../v0.2.3/src/beatblocks/ui/main.js"></script>
+</body>
+</html>
